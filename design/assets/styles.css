@@ -1265,3 +1265,13 @@ svg { display: block; }
 .label-batch-grid .label-preview { break-inside: avoid; }
 .data-table tbody tr.is-done { background: var(--green-bg); }
 .data-table tbody tr.is-done:hover { background: var(--green-bg); }
+
+/* ----------------------------------------------------------
+   صف جرد تحت المراجعة
+   ---------------------------------------------------------- */
+tr.is-review td { background: rgba(245, 158, 11, .09); }
+tr.is-review td:first-child { box-shadow: inset 3px 0 0 var(--amber); }
+
+.page-btn:disabled { opacity: .35; cursor: not-allowed; }
+
+tr.tab-hidden { display: none !important; }

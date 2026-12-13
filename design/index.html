@@ -371,15 +371,15 @@
             </button>
             <div class="menu-panel notifications-panel" id="notificationsPanel" aria-hidden="true">
               <div class="menu-panel-title">الإشعارات</div>
-              <button class="notification-item">
+              <button class="notification-item" data-nav="inventory">
                 <span class="alert-dot amber"></span>
                 <span><strong>انخفاض مخزون</strong><br><span>صنف كراتين بلاستيك — الرصيد 120، الحد 200</span></span>
               </button>
-              <button class="notification-item">
+              <button class="notification-item" data-nav="maintenance">
                 <span class="alert-dot red"></span>
                 <span><strong>صيانة مستحقة</strong><br><span>مولد ديزل 50 كيلو — بعد 42 يومًا من آخر صيانة</span></span>
               </button>
-              <button class="notification-item">
+              <button class="notification-item" data-nav="workflow">
                 <span class="alert-dot blue"></span>
                 <span><strong>موافقة معلقة</strong><br><span>TRF-2026-000014 — نقل 24 وحدة</span></span>
               </button>
@@ -614,7 +614,7 @@
               <h1 class="page-title">المخزون</h1>
               <p class="page-subtitle">الصناعات الكمية المتاحة داخل المخازن · نتائج محدثة لحظيًا</p>
               <div class="header-meta">
-                <span class="badge badge-teal"><span class="dot"></span> 1,284 صنفًا</span>
+                <span class="badge badge-teal"><span class="dot"></span> <span id="inventoryCount">1,284</span> صنفًا</span>
                 <span class="badge badge-neutral">آخر تحديث 10:42</span>
               </div>
             </div>
@@ -637,10 +637,10 @@
 
           <div class="card table-card">
             <div class="inventory-tabs" role="tablist" aria-label="تصنيفات المخزون">
-              <button class="tab active" role="tab" aria-selected="true">جميع الأصناف</button>
-              <button class="tab" role="tab" aria-selected="false">منخفض المستوى</button>
-              <button class="tab" role="tab" aria-selected="false">قيد الحركة</button>
-              <button class="tab" role="tab" aria-selected="false">مخزون غير متحقق</button>
+              <button class="tab active" role="tab" aria-selected="true" data-tab="all">جميع الأصناف</button>
+              <button class="tab" role="tab" aria-selected="false" data-tab="low">منخفض المستوى</button>
+              <button class="tab" role="tab" aria-selected="false" data-tab="moving">قيد الحركة</button>
+              <button class="tab" role="tab" aria-selected="false" data-tab="unverified">مخزون غير متحقق</button>
             </div>
             <div class="filter-row">
               <div class="field grow">
@@ -698,7 +698,7 @@
               </div>
             </div>
             <div class="table-wrap">
-              <table class="data-table">
+              <table class="data-table" id="inventoryTable">
                 <thead>
                   <tr>
                     <th scope="col">الرمز</th>
@@ -715,7 +715,7 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr data-item data-code="IC-2400-001" data-name="مكيف سبليت 24,000 وحدة" data-category="تبريد" data-unit="وحدة" data-stock="1,240" data-available="1,180" data-reserved="60" data-location="المستودع الرئيسي / قاعة الأجهزة / رف 3" data-status="متاح">
+                  <tr data-item data-code="IC-2400-001" data-verified="غير" data-name="مكيف سبليت 24,000 وحدة" data-category="تبريد" data-unit="وحدة" data-stock="1,240" data-available="1,180" data-reserved="60" data-location="المستودع الرئيسي / قاعة الأجهزة / رف 3" data-status="متاح">
                     <td class="strong">IC-2400-001</td>
                     <td><div class="item-title">مكيف سبليت 24,000 وحدة</div><div class="item-code">يتوفر في إصداران</div></td>
                     <td>تبريد</td>
@@ -728,7 +728,7 @@
                     <td class="muted">10:38</td>
                     <td><div class="row-actions"><button class="row-action" aria-label="تفاصيل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-eye"></use></svg></button><button class="row-action" aria-label="إجراء"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-more"></use></svg></button></div></td>
                   </tr>
-                  <tr data-item data-code="IC-1200-004" data-name="مكيف سبليت 12,000 وحدة" data-category="تبريد" data-unit="وحدة" data-stock="320" data-available="285" data-reserved="35" data-location="المستودع الرئيسي / قاعة الأجهزة / رف 1" data-status="منخفض">
+                  <tr data-item data-code="IC-1200-004" data-verified="غير" data-name="مكيف سبليت 12,000 وحدة" data-category="تبريد" data-unit="وحدة" data-stock="320" data-available="285" data-reserved="35" data-location="المستودع الرئيسي / قاعة الأجهزة / رف 1" data-status="منخفض">
                     <td class="strong">IC-1200-004</td>
                     <td><div class="item-title">مكيف سبليت 12,000 وحدة</div><div class="item-code">إصدار معدل</div></td>
                     <td>تبريد</td>
@@ -832,11 +832,9 @@
                   <option>100</option>
                 </select>
                 <div class="pagination" aria-label="ترقيم الصفحات">
-                  <button class="page-btn" aria-label="الصفحة السابقة"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>
+                  <button class="page-btn" aria-label="الصفحة السابقة" disabled><svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>
                   <button class="page-btn active">1</button>
-                  <button class="page-btn">2</button>
-                  <button class="page-btn">3</button>
-                  <button class="page-btn" aria-label="الصفحة التالية"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-left"></use></svg></button>
+                  <button class="page-btn" aria-label="الصفحة التالية" disabled><svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-left"></use></svg></button>
                 </div>
               </div>
             </div>
@@ -1163,7 +1161,7 @@
                   <td class="num"><input class="count-input" data-count-row="1" type="number" min="0" step="1" value="1" inputmode="numeric" aria-label="العدد المحسوب للصف 1"></td>
                   <td class="num variance" data-variance="1"><span class="badge badge-green"><span class="dot"></span>0</span></td>
                   <td data-status="1"><span class="badge badge-green"><span class="dot"></span>مطابق</span></td>
-                  <td><div class="row-actions"><button class="row-action" aria-label="مراجعة الصف"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-alert"></use></svg></button></div></td>
+                  <td><div class="row-actions"><button class="row-action" data-action="review-row" aria-label="مراجعة الصف"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-alert"></use></svg></button></div></td>
                 </tr>
 <tr data-expected="1">
                   <td class="muted">2</td>
@@ -1173,7 +1171,7 @@
                   <td class="num"><input class="count-input" data-count-row="2" type="number" min="0" step="1" value="1" inputmode="numeric" aria-label="العدد المحسوب للصف 2"></td>
                   <td class="num variance" data-variance="2"><span class="badge badge-green"><span class="dot"></span>0</span></td>
                   <td data-status="2"><span class="badge badge-green"><span class="dot"></span>مطابق</span></td>
-                  <td><div class="row-actions"><button class="row-action" aria-label="مراجعة الصف"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-alert"></use></svg></button></div></td>
+                  <td><div class="row-actions"><button class="row-action" data-action="review-row" aria-label="مراجعة الصف"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-alert"></use></svg></button></div></td>
                 </tr>
 <tr data-expected="120">
                   <td class="muted">3</td>
@@ -1183,7 +1181,7 @@
                   <td class="num"><input class="count-input" data-count-row="3" type="number" min="0" step="1" value="112" inputmode="numeric" aria-label="العدد المحسوب للصف 3"></td>
                   <td class="num variance" data-variance="3"><span class="badge badge-red"><span class="dot"></span>-8</span></td>
                   <td data-status="3"><span class="badge badge-amber"><span class="dot"></span>يحتاج مراجعة</span></td>
-                  <td><div class="row-actions"><button class="row-action" aria-label="مراجعة الصف"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-alert"></use></svg></button></div></td>
+                  <td><div class="row-actions"><button class="row-action" data-action="review-row" aria-label="مراجعة الصف"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-alert"></use></svg></button></div></td>
                 </tr>
 <tr data-expected="50">
                   <td class="muted">4</td>
@@ -1193,7 +1191,7 @@
                   <td class="num"><input class="count-input" data-count-row="4" type="number" min="0" step="1" value="53" inputmode="numeric" aria-label="العدد المحسوب للصف 4"></td>
                   <td class="num variance" data-variance="4"><span class="badge badge-blue"><span class="dot"></span>+3</span></td>
                   <td data-status="4"><span class="badge badge-amber"><span class="dot"></span>يحتاج مراجعة</span></td>
-                  <td><div class="row-actions"><button class="row-action" aria-label="مراجعة الصف"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-alert"></use></svg></button></div></td>
+                  <td><div class="row-actions"><button class="row-action" data-action="review-row" aria-label="مراجعة الصف"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-alert"></use></svg></button></div></td>
                 </tr>
 <tr data-expected="48">
                   <td class="muted">5</td>
@@ -1203,7 +1201,7 @@
                   <td class="num"><input class="count-input" data-count-row="5" type="number" min="0" step="1" value="48" inputmode="numeric" aria-label="العدد المحسوب للصف 5"></td>
                   <td class="num variance" data-variance="5"><span class="badge badge-green"><span class="dot"></span>0</span></td>
                   <td data-status="5"><span class="badge badge-green"><span class="dot"></span>مطابق</span></td>
-                  <td><div class="row-actions"><button class="row-action" aria-label="مراجعة الصف"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-alert"></use></svg></button></div></td>
+                  <td><div class="row-actions"><button class="row-action" data-action="review-row" aria-label="مراجعة الصف"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-alert"></use></svg></button></div></td>
                 </tr>
 <tr data-expected="0" style="background:var(--red-bg);">
                   <td class="muted">6</td>
@@ -1213,7 +1211,7 @@
                   <td class="num"><input class="count-input" data-count-row="6" type="number" min="0" step="1" value="1" inputmode="numeric" aria-label="العدد المحسوب للصف 6"></td>
                   <td class="num variance" data-variance="6"><span class="badge badge-amber"><span class="dot"></span>+1</span></td>
                   <td data-status="6"><span class="badge badge-red"><span class="dot"></span>غير متوقع</span></td>
-                  <td><div class="row-actions"><button class="row-action" aria-label="مراجعة الصف"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-alert"></use></svg></button></div></td>
+                  <td><div class="row-actions"><button class="row-action" data-action="review-row" aria-label="مراجعة الصف"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-alert"></use></svg></button></div></td>
                 </tr>
 </tbody>
               </table>
@@ -1314,9 +1312,9 @@
               <table class="editor-table">
                 <thead><tr><th>الصنف / الأصل</th><th>الرمز أو Global ID</th><th>الكمية</th><th>الوحدة</th><th>من الموقع</th><th>إلى الموقع</th><th></th></tr></thead>
                 <tbody>
-                  <tr><td><div class="item-title">مكيف سبليت 24,000 وحدة</div><div class="item-code">IC-2400-001</div></td><td><input value="IC-2400-001" aria-label="الرمز"></td><td><input type="number" value="12" aria-label="الكمية"></td><td><select aria-label="الوحدة"><option>وحدة</option></select></td><td>قاعة الأجهزة / رف 3</td><td>قاعة الأجهزة / رف 1</td><td><button class="remove-btn" aria-label="إزالة"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-close"></use></svg></button></td></tr>
-                  <tr><td><div class="item-title">مضخة ماء 2 حصان</div><div class="item-code">IC-PMP-220</div></td><td><input value="IC-PMP-220" aria-label="الرمز"></td><td><input type="number" value="8" aria-label="الكمية"></td><td><select aria-label="الوحدة"><option>قطعة</option></select></td><td>قاعة المعدات / رف 5</td><td>قاعة المعدات / رف 2</td><td><button class="remove-btn" aria-label="إزالة"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-close"></use></svg></button></td></tr>
-                  <tr><td><div class="item-title">فلتر هواء صناعي</div><div class="item-code">IC-FILTER-07</div></td><td><input value="IC-FILTER-07" aria-label="الرمز"></td><td><input type="number" value="4" aria-label="الكمية"></td><td><select aria-label="الوحدة"><option>قطعة</option></select></td><td>قاعة المستلزمات / رف 1</td><td>قاعة المستلزمات / رف 3</td><td><button class="remove-btn" aria-label="إزالة"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-close"></use></svg></button></td></tr>
+                  <tr><td><div class="item-title">مكيف سبليت 24,000 وحدة</div><div class="item-code">IC-2400-001</div></td><td><input value="IC-2400-001" aria-label="الرمز"></td><td><input type="number" value="12" aria-label="الكمية"></td><td><select aria-label="الوحدة"><option>وحدة</option></select></td><td>قاعة الأجهزة / رف 3</td><td>قاعة الأجهزة / رف 1</td><td><button class="remove-btn" data-action="remove-transfer-line" aria-label="إزالة"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-close"></use></svg></button></td></tr>
+                  <tr><td><div class="item-title">مضخة ماء 2 حصان</div><div class="item-code">IC-PMP-220</div></td><td><input value="IC-PMP-220" aria-label="الرمز"></td><td><input type="number" value="8" aria-label="الكمية"></td><td><select aria-label="الوحدة"><option>قطعة</option></select></td><td>قاعة المعدات / رف 5</td><td>قاعة المعدات / رف 2</td><td><button class="remove-btn" data-action="remove-transfer-line" aria-label="إزالة"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-close"></use></svg></button></td></tr>
+                  <tr><td><div class="item-title">فلتر هواء صناعي</div><div class="item-code">IC-FILTER-07</div></td><td><input value="IC-FILTER-07" aria-label="الرمز"></td><td><input type="number" value="4" aria-label="الكمية"></td><td><select aria-label="الوحدة"><option>قطعة</option></select></td><td>قاعة المستلزمات / رف 1</td><td>قاعة المستلزمات / رف 3</td><td><button class="remove-btn" data-action="remove-transfer-line" aria-label="إزالة"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-close"></use></svg></button></td></tr>
                 </tbody>
               </table>
             </div>
@@ -1453,7 +1451,7 @@
             </div>
             <div class="page-actions">
               <button class="btn btn-secondary" data-action="print-report"><svg class="icon" aria-hidden="true"><use href="#i-printer"></use></svg> طباعة</button>
-              <button class="btn btn-primary" data-action="export-report"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg> تصدير PDF</button>
+              <button class="btn btn-primary" data-action="export-report"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg> تصدير CSV</button>
             </div>
           </div>
 
@@ -1873,7 +1871,7 @@
                 <select class="select" aria-label="تصفية حسب الفئة"><option>جميع الفئات</option><option>الطاقة</option><option>الصيانة</option><option>المواد</option><option>الخدمات</option></select>
               </div>
               <div class="table-wrap">
-                <table class="data-table">
+                <table class="data-table" id="costTable">
                   <thead><tr><th>الفئة</th><th>الميزانية</th><th>الفعلي</th><th>الفرق</th><th>نسبة الإنفاق</th></tr></thead>
                   <tbody>
                     <tr><td>الطاقة والمياه</td><td class="num">18,500</td><td class="num">17,900</td><td class="num muted">−600</td><td><span class="badge badge-green"><span class="dot"></span>97%</span></td></tr>
@@ -1950,18 +1948,18 @@
           <div class="users-layout">
             <div class="card table-card">
               <div class="table-wrap">
-                <table class="data-table">
+                <table class="data-table" id="usersTable">
                   <thead><tr><th>المستخدم</th><th>الدور</th><th>الحالة</th><th>آخر دخول</th><th>نوع الحساب</th><th>إجراءات</th></tr></thead>
                   <tbody>
-                    <tr><td><div class="item-title">أحمد المنصوري</div><div class="item-code">ahmed.mansouri</div></td><td><span class="badge badge-teal">مدير</span></td><td><span class="badge badge-green"><span class="dot"></span>نشط</span></td><td class="muted">اليوم 10:42</td><td>ثابت</td><td><div class="row-actions"><button class="row-action" aria-label="تعديل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-edit"></use></svg></button></div></td></tr>
-                    <tr><td><div class="item-title">سارة حسن</div><div class="item-code">sara.hassan</div></td><td><span class="badge badge-blue">مشرف مخزون</span></td><td><span class="badge badge-green"><span class="dot"></span>نشط</span></td><td class="muted">اليوم 10:31</td><td>ثابت</td><td><div class="row-actions"><button class="row-action" aria-label="تعديل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-edit"></use></svg></button></div></td></tr>
-                    <tr><td><div class="item-title">محمد علي</div><div class="item-code">mohamed.ali</div></td><td><span class="badge badge-blue">مشرف صيانة</span></td><td><span class="badge badge-green"><span class="dot"></span>نشط</span></td><td class="muted">اليوم 09:58</td><td>ثابت</td><td><div class="row-actions"><button class="row-action" aria-label="تعديل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-edit"></use></svg></button></div></td></tr>
-                    <tr><td><div class="item-title">نورة عبدالله</div><div class="item-code">noura.abdullah</div></td><td><span class="badge badge-neutral">مستخدم</span></td><td><span class="badge badge-amber"><span class="dot"></span>تعطيل</span></td><td class="muted">10 ديسمبر</td><td>ثابت</td><td><div class="row-actions"><button class="row-action" aria-label="تعديل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-edit"></use></svg></button></div></td></tr>
-                  <tr><td><div class="item-title">ضيف · زائرة</div><div class="item-code">guest-2026</div></td><td><span class="badge badge-neutral">عرض فقط</span></td><td><span class="badge badge-neutral">مؤقت</span></td><td class="muted">12 ديسمبر</td><td>موقت</td><td><div class="row-actions"><button class="row-action" aria-label="تعديل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-edit"></use></svg></button></div></td></tr>
+                    <tr data-user-username="guest-2026" data-user-role="عرض فقط" data-user-status="مؤقت"><td><div class="item-title">أحمد المنصوري</div><div class="item-code">ahmed.mansouri</div></td><td><span class="badge badge-teal">مدير</span></td><td><span class="badge badge-green"><span class="dot"></span>نشط</span></td><td class="muted">اليوم 10:42</td><td>ثابت</td><td><div class="row-actions"><button class="row-action" data-action="edit-user" aria-label="تعديل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-edit"></use></svg></button></div></td></tr>
+                    <tr data-user-username="noura.abdullah" data-user-role="مستخدم" data-user-status="معطل"><td><div class="item-title">سارة حسن</div><div class="item-code">sara.hassan</div></td><td><span class="badge badge-blue">مشرف مخزون</span></td><td><span class="badge badge-green"><span class="dot"></span>نشط</span></td><td class="muted">اليوم 10:31</td><td>ثابت</td><td><div class="row-actions"><button class="row-action" data-action="edit-user" aria-label="تعديل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-edit"></use></svg></button></div></td></tr>
+                    <tr data-user-username="mohamed.ali" data-user-role="مشرف صيانة" data-user-status="نشط"><td><div class="item-title">محمد علي</div><div class="item-code">mohamed.ali</div></td><td><span class="badge badge-blue">مشرف صيانة</span></td><td><span class="badge badge-green"><span class="dot"></span>نشط</span></td><td class="muted">اليوم 09:58</td><td>ثابت</td><td><div class="row-actions"><button class="row-action" data-action="edit-user" aria-label="تعديل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-edit"></use></svg></button></div></td></tr>
+                    <tr data-user-username="sara.hassan" data-user-role="مشرف مخزون" data-user-status="نشط"><td><div class="item-title">نورة عبدالله</div><div class="item-code">noura.abdullah</div></td><td><span class="badge badge-neutral">مستخدم</span></td><td><span class="badge badge-amber"><span class="dot"></span>تعطيل</span></td><td class="muted">10 ديسمبر</td><td>ثابت</td><td><div class="row-actions"><button class="row-action" data-action="edit-user" aria-label="تعديل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-edit"></use></svg></button></div></td></tr>
+                  <tr data-user-username="ahmed.mansouri" data-user-role="مدير" data-user-status="نشط"><td><div class="item-title">ضيف · زائرة</div><div class="item-code">guest-2026</div></td><td><span class="badge badge-neutral">عرض فقط</span></td><td><span class="badge badge-neutral">مؤقت</span></td><td class="muted">12 ديسمبر</td><td>موقت</td><td><div class="row-actions"><button class="row-action" data-action="edit-user" aria-label="تعديل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-edit"></use></svg></button></div></td></tr>
                   </tbody>
                 </table>
               </div>
-              <div class="table-footer"><span>5 حسابات · 4 نشطة</span><button class="btn btn-ghost btn-sm" data-action="audit-log">سجل التدقيق</button></div>
+              <div class="table-footer"><span id="usersSummary">5 حسابات · 4 نشطة</span><button class="btn btn-ghost btn-sm" data-action="audit-log">سجل التدقيق</button></div>
             </div>
 
             <aside class="users-layout">
@@ -2073,13 +2071,13 @@
                 </select>
               </div>
               <div class="table-wrap">
-                <table class="data-table">
+                <table class="data-table" id="maintenanceTable">
                   <thead><tr><th>رقم الأمر</th><th>الأصل</th><th>النوع</th><th>الأولوية</th><th>الفريق</th><th>الاستحقاق</th><th>الحالة</th><th></th></tr></thead>
                   <tbody>
-                    <tr><td class="strong">MNT-2026-000021</td><td>جهاز ضغط هواء</td><td>دورية</td><td><span class="badge badge-red">عالية</span></td><td>فريق الصيانة</td><td class="muted">اليوم</td><td><span class="badge badge-amber"><span class="dot"></span>قيد التنفيذ</span></td><td><div class="row-actions"><button class="row-action" aria-label="تفاصيل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-eye"></use></svg></button></div></td></tr>
-                    <tr><td class="strong">MNT-2026-000019</td><td>مكيف سبليت — قاعة الإدارية</td><td>دورية</td><td><span class="badge badge-amber">عادية</span></td><td>فريق التبريد</td><td class="muted">غدًا</td><td><span class="badge badge-blue"><span class="dot"></span>منتظر قطع غيار</span></td><td><div class="row-actions"><button class="row-action" aria-label="تفاصيل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-eye"></use></svg></button></div></td></tr>
-                    <tr><td class="strong">MNT-2026-000017</td><td>مولد ديزل 50 كيلو</td><td>فحص</td><td><span class="badge badge-amber">عادية</span></td><td>فريق المولدات</td><td class="muted">بعد 3 أيام</td><td><span class="badge badge-green"><span class="dot"></span>تم</span></td><td><div class="row-actions"><button class="row-action" aria-label="تفاصيل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-eye"></use></svg></button></div></td></tr>
-                    <tr><td class="strong">MNT-2026-000015</td><td>مضخة ماء — قاعة المعدات</td><td>إصلاح</td><td><span class="badge badge-red">عالية</span></td><td>فريق الميكانيك</td><td class="muted">اليوم</td><td><span class="badge badge-amber"><span class="dot"></span>بانتظار قطع غيار</span></td><td><div class="row-actions"><button class="row-action" aria-label="تفاصيل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-eye"></use></svg></button></div></td></tr>
+                    <tr><td class="strong">MNT-2026-000021</td><td>جهاز ضغط هواء</td><td>دورية</td><td><span class="badge badge-red">عالية</span></td><td>فريق الصيانة</td><td class="muted">اليوم</td><td><span class="badge badge-amber"><span class="dot"></span>قيد التنفيذ</span></td><td><div class="row-actions"><button class="row-action" data-action="row-detail" aria-label="تفاصيل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-eye"></use></svg></button></div></td></tr>
+                    <tr><td class="strong">MNT-2026-000019</td><td>مكيف سبليت — قاعة الإدارية</td><td>دورية</td><td><span class="badge badge-amber">عادية</span></td><td>فريق التبريد</td><td class="muted">غدًا</td><td><span class="badge badge-blue"><span class="dot"></span>منتظر قطع غيار</span></td><td><div class="row-actions"><button class="row-action" data-action="row-detail" aria-label="تفاصيل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-eye"></use></svg></button></div></td></tr>
+                    <tr><td class="strong">MNT-2026-000017</td><td>مولد ديزل 50 كيلو</td><td>فحص</td><td><span class="badge badge-amber">عادية</span></td><td>فريق المولدات</td><td class="muted">بعد 3 أيام</td><td><span class="badge badge-green"><span class="dot"></span>تم</span></td><td><div class="row-actions"><button class="row-action" data-action="row-detail" aria-label="تفاصيل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-eye"></use></svg></button></div></td></tr>
+                    <tr><td class="strong">MNT-2026-000015</td><td>مضخة ماء — قاعة المعدات</td><td>إصلاح</td><td><span class="badge badge-red">عالية</span></td><td>فريق الميكانيك</td><td class="muted">اليوم</td><td><span class="badge badge-amber"><span class="dot"></span>بانتظار قطع غيار</span></td><td><div class="row-actions"><button class="row-action" data-action="row-detail" aria-label="تفاصيل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-eye"></use></svg></button></div></td></tr>
                   </tbody>
                 </table>
               </div>
@@ -2140,12 +2138,12 @@
                 <select class="select" aria-label="تصفية حسب القسم"><option>جميع الأقسام</option><option>الإدارة</option><option>المخزون</option><option>الصيانة</option></select>
               </div>
               <div class="table-wrap">
-                <table class="data-table">
+                <table class="data-table" id="custodyTable">
                   <thead><tr><th>الموظف</th><th>القسم</th><th>العنصر</th><th>النوع</th><th>من تاريخ</th><th>الإرجاع</th><th>الحالة</th><th></th></tr></thead>
                   <tbody>
-                    <tr><td><div class="item-title">سارة حسن</div><div class="item-code">sara.hassan</div></td><td>الإدارة</td><td>جهاز تكييف ياتكي</td><td>أصل</td><td class="muted">12 ديسمبر</td><td class="muted">—</td><td><span class="badge badge-green"><span class="dot"></span>نشط</span></td><td><div class="row-actions"><button class="row-action" aria-label="تفاصيل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-eye"></use></svg></button></div></td></tr>
-                    <tr><td><div class="item-title">محمد علي</div><div class="item-code">mohamed.ali</div></td><td>الصيانة</td><td>مضخة ماء 2 حصان</td><td>مستلزم</td><td class="muted">12 ديسمبر</td><td class="muted">—</td><td><span class="badge badge-green"><span class="dot"></span>نشط</span></td><td><div class="row-actions"><button class="row-action" aria-label="تفاصيل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-eye"></use></svg></button></div></td></tr>
-                    <tr><td><div class="item-title">نورة عبدالله</div><div class="item-code">noura.abdullah</div></td><td>المخزون</td><td>كرتن بلاستيك</td><td>كمية</td><td class="muted">11 ديسمبر</td><td class="muted">13 ديسمبر</td><td><span class="badge badge-amber"><span class="dot"></span>مستحقة</span></td><td><div class="row-actions"><button class="row-action" aria-label="تفاصيل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-eye"></use></svg></button></div></td></tr>
+                    <tr><td><div class="item-title">سارة حسن</div><div class="item-code">sara.hassan</div></td><td>الإدارة</td><td>جهاز تكييف ياتكي</td><td>أصل</td><td class="muted">12 ديسمبر</td><td class="muted">—</td><td><span class="badge badge-green"><span class="dot"></span>نشط</span></td><td><div class="row-actions"><button class="row-action" data-action="row-detail" aria-label="تفاصيل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-eye"></use></svg></button></div></td></tr>
+                    <tr><td><div class="item-title">محمد علي</div><div class="item-code">mohamed.ali</div></td><td>الصيانة</td><td>مضخة ماء 2 حصان</td><td>مستلزم</td><td class="muted">12 ديسمبر</td><td class="muted">—</td><td><span class="badge badge-green"><span class="dot"></span>نشط</span></td><td><div class="row-actions"><button class="row-action" data-action="row-detail" aria-label="تفاصيل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-eye"></use></svg></button></div></td></tr>
+                    <tr><td><div class="item-title">نورة عبدالله</div><div class="item-code">noura.abdullah</div></td><td>المخزون</td><td>كرتن بلاستيك</td><td>كمية</td><td class="muted">11 ديسمبر</td><td class="muted">13 ديسمبر</td><td><span class="badge badge-amber"><span class="dot"></span>مستحقة</span></td><td><div class="row-actions"><button class="row-action" data-action="row-detail" aria-label="تفاصيل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-eye"></use></svg></button></div></td></tr>
                   </tbody>
                 </table>
               </div>
@@ -2223,9 +2221,9 @@
               <table class="data-table">
                 <thead><tr><th>رقم الطباعة</th><th>النوع</th><th>المرجع</th><th>الكمية</th><th>الطابع الزمني</th><th>المستخدم</th><th></th></tr></thead>
                 <tbody>
-                  <tr><td class="strong">LBL-2026-000142</td><td>أصل فردي</td><td>Global ID 1057</td><td>1</td><td class="muted">اليوم 09:20</td><td>سارة حسن</td><td><div class="row-actions"><button class="row-action" aria-label="إعادة طباعة"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-printer"></use></svg></button></div></td></tr>
-                  <tr><td class="strong">LBL-2026-000141</td><td>موقع</td><td>رف 3 — قاعة الأجهزة</td><td>1</td><td class="muted">اليوم 09:18</td><td>سارة حسن</td><td><div class="row-actions"><button class="row-action" aria-label="إعادة طباعة"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-printer"></use></svg></button></div></td></tr>
-                  <tr><td class="strong">LBL-2026-000140</td><td>صنف كمّي</td><td>IC-2400-001</td><td>20</td><td class="muted">اليوم 09:05</td><td>أحمد المنصوري</td><td><div class="row-actions"><button class="row-action" aria-label="إعادة طباعة"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-printer"></use></svg></button></div></td></tr>
+                  <tr><td class="strong">LBL-2026-000142</td><td>أصل فردي</td><td>Global ID 1057</td><td>1</td><td class="muted">اليوم 09:20</td><td>سارة حسن</td><td><div class="row-actions"><button class="row-action" data-action="reprint-label" data-label="LBL-2026-000142" aria-label="إعادة طباعة"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-printer"></use></svg></button></div></td></tr>
+                  <tr><td class="strong">LBL-2026-000141</td><td>موقع</td><td>رف 3 — قاعة الأجهزة</td><td>1</td><td class="muted">اليوم 09:18</td><td>سارة حسن</td><td><div class="row-actions"><button class="row-action" data-action="reprint-label" data-label="LBL-2026-000142" aria-label="إعادة طباعة"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-printer"></use></svg></button></div></td></tr>
+                  <tr><td class="strong">LBL-2026-000140</td><td>صنف كمّي</td><td>IC-2400-001</td><td>20</td><td class="muted">اليوم 09:05</td><td>أحمد المنصوري</td><td><div class="row-actions"><button class="row-action" data-action="reprint-label" data-label="LBL-2026-000142" aria-label="إعادة طباعة"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-printer"></use></svg></button></div></td></tr>
                 </tbody>
               </table>
             </div>
@@ -2256,13 +2254,13 @@
           <div class="split-layout">
             <div class="card table-card">
               <div class="table-wrap">
-                <table class="data-table">
+                <table class="data-table" id="tablesTable">
                   <thead><tr><th>اسم الجدول</th><th>الأعمدة</th><th>السجلات</th><th>أنواع الحقول</th><th>آخر تعديل</th><th>حالة</th><th></th></tr></thead>
                   <tbody>
-                    <tr><td class="strong">المولدات</td><td>9</td><td>12</td><td>نص، رقم، تاريخ، اختيار</td><td class="muted">اليوم 08:42</td><td><span class="badge badge-green"><span class="dot"></span>نشط</span></td><td><div class="row-actions"><button class="row-action" aria-label="تعديل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-edit"></use></svg></button></div></td></tr>
-                  <tr><td class="strong">المركبات</td><td>8</td><td>6</td><td>نص، رقم، اختيار، تاريخ</td><td class="muted">أمس 16:12</td><td><span class="badge badge-green"><span class="dot"></span>نشط</span></td><td><div class="row-actions"><button class="row-action" aria-label="تعديل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-edit"></use></svg></button></div></td></tr>
-                  <tr><td class="strong">أثاث المكاتب</td><td>7</td><td>24</td><td>نص، اختيار، رقم</td><td class="muted">10 ديسمبر</td><td><span class="badge badge-green"><span class="dot"></span>نشط</span></td><td><div class="row-actions"><button class="row-action" aria-label="تعديل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-edit"></use></svg></button></div></td></tr>
-                  <tr><td class="strong">أجهزة الكمبيوتر</td><td>10</td><td>31</td><td>نص، رقم، اختيار، تاريخ</td><td class="muted">9 ديسمبر</td><td><span class="badge badge-green"><span class="dot"></span>نشط</span></td><td><div class="row-actions"><button class="row-action" aria-label="تعديل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-edit"></use></svg></button></div></td></tr>
+                    <tr data-table-name="المولدات" data-table-count="9" data-table-types="نص، رقم، تاريخ، اختيار"><td class="strong">المولدات</td><td>9</td><td>12</td><td>نص، رقم، تاريخ، اختيار</td><td class="muted">اليوم 08:42</td><td><span class="badge badge-green"><span class="dot"></span>نشط</span></td><td><div class="row-actions"><button class="row-action" data-action="edit-table" aria-label="تعديل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-edit"></use></svg></button></div></td></tr>
+                  <tr data-table-name="المركبات" data-table-count="8" data-table-types="نص، رقم، اختيار، تاريخ"><td class="strong">المركبات</td><td>8</td><td>6</td><td>نص، رقم، اختيار، تاريخ</td><td class="muted">أمس 16:12</td><td><span class="badge badge-green"><span class="dot"></span>نشط</span></td><td><div class="row-actions"><button class="row-action" data-action="edit-table" aria-label="تعديل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-edit"></use></svg></button></div></td></tr>
+                  <tr data-table-name="أثاث المكاتب" data-table-count="7" data-table-types="نص، اختيار، رقم"><td class="strong">أثاث المكاتب</td><td>7</td><td>24</td><td>نص، اختيار، رقم</td><td class="muted">10 ديسمبر</td><td><span class="badge badge-green"><span class="dot"></span>نشط</span></td><td><div class="row-actions"><button class="row-action" data-action="edit-table" aria-label="تعديل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-edit"></use></svg></button></div></td></tr>
+                  <tr data-table-name="أجهزة الكمبيوتر" data-table-count="10" data-table-types="نص، رقم، اختيار، تاريخ"><td class="strong">أجهزة الكمبيوتر</td><td>10</td><td>31</td><td>نص، رقم، اختيار، تاريخ</td><td class="muted">9 ديسمبر</td><td><span class="badge badge-green"><span class="dot"></span>نشط</span></td><td><div class="row-actions"><button class="row-action" data-action="edit-table" aria-label="تعديل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-edit"></use></svg></button></div></td></tr>
                   </tbody>
                 </table>
               </div>
@@ -2298,7 +2296,7 @@
               <div class="filter-row" style="padding:0;"><select class="select" aria-label="تصفية الإجراء"><option>جميع الإجراءات</option><option>إنشاء</option><option>تحديث</option><option>حذف</option><option>موافقة</option></select></div>
             </div>
             <div class="table-wrap">
-              <table class="data-table">
+              <table class="data-table" id="auditTable">
                 <thead><tr><th>الوقت</th><th>المستخدم</th><th>الإجراء</th><th>الكيان</th><th>التفاصيل</th><th>المرجع</th></tr></thead>
                 <tbody>
                   <tr><td class="muted">10:42</td><td>أحمد المنصوري</td><td><span class="badge badge-green">إنشاء</span></td><td>طلب نقل</td><td>TRF-2026-000014</td><td class="muted">AUD-04821</td></tr>
@@ -2320,7 +2318,7 @@
             <div>
               <h1 class="page-title">صحة النظام</h1>
               <p class="page-subtitle">فحوص LocalDB، التخزين، المرفقات، النسخ الاحتياطي، والخدمات الداخلية</p>
-              <div class="header-meta"><span class="badge badge-green"><span class="dot"></span>جميع الفحوص ناجحة</span><span class="badge badge-neutral">آخر فحص: اليوم 10:40</span></div>
+              <div class="header-meta"><span class="badge badge-green"><span class="dot"></span>جميع الفحوص ناجحة</span><span class="badge badge-neutral" id="healthStamp">آخر فحص: اليوم 10:40</span></div>
             </div>
             <div class="page-actions">
               <button class="btn btn-secondary" data-action="print-view" data-view="health"><svg class="icon" aria-hidden="true"><use href="#i-printer"></use></svg> طباعة التقرير</button>
@@ -2370,8 +2368,8 @@
               <table class="data-table">
                 <thead><tr><th>رقم النسخة</th><th>التاريخ</th><th>النوع</th><th>الحجم</th><th>النتيجة</th><th>المستخدم</th><th></th></tr></thead>
                 <tbody>
-                  <tr><td class="strong">BKP-2026-1213-0200</td><td class="muted">اليوم 02:00</td><td>آلي</td><td>42.6 ميجابايت</td><td><span class="badge badge-green"><span class="dot"></span>ناجح</span></td><td>النظام</td><td><div class="row-actions"><button class="row-action" aria-label="استعادة"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-backup"></use></svg></button></div></td></tr>
-                  <tr><td class="strong">BKP-2026-1212-0200</td><td class="muted">أمس 02:00</td><td>آلي</td><td>42.4 ميجابايت</td><td><span class="badge badge-green"><span class="dot"></span>ناجح</span></td><td>النظام</td><td><div class="row-actions"><button class="row-action" aria-label="استعادة"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-backup"></use></svg></button></div></td></tr>
+                  <tr><td class="strong">BKP-2026-1213-0200</td><td class="muted">اليوم 02:00</td><td>آلي</td><td>42.6 ميجابايت</td><td><span class="badge badge-green"><span class="dot"></span>ناجح</span></td><td>النظام</td><td><div class="row-actions"><button class="row-action" data-action="restore-backup" data-backup="BKP-2026-1213-0200" aria-label="استعادة"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-backup"></use></svg></button></div></td></tr>
+                  <tr><td class="strong">BKP-2026-1212-0200</td><td class="muted">أمس 02:00</td><td>آلي</td><td>42.4 ميجابايت</td><td><span class="badge badge-green"><span class="dot"></span>ناجح</span></td><td>النظام</td><td><div class="row-actions"><button class="row-action" data-action="restore-backup" data-backup="BKP-2026-1213-0200" aria-label="استعادة"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-backup"></use></svg></button></div></td></tr>
                 </tbody>
               </table>
             </div>
@@ -2389,7 +2387,8 @@
               <p class="page-subtitle">هوية النظام، السمات، الوحدات، الحالات المرجعية، والتنبيهات</p>
             </div>
             <div class="page-actions">
-              <button class="btn btn-secondary" data-action="save-settings"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> حفظ الإعدادات</button>
+              <button class="btn btn-secondary" data-action="print-view" data-view="settings"><svg class="icon" aria-hidden="true"><use href="#i-printer"></use></svg> طباعة الإعدادات</button>
+              <button class="btn btn-primary" data-action="save-settings"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> حفظ الإعدادات</button>
             </div>
           </div>
           <div class="split-layout">
@@ -2417,6 +2416,26 @@
               <h3>الملاحظات</h3>
               <p>تُحفظ إعدادات الهوية والسمات في محرك الإعدادات المركزي، وتنعكس على شاشة الدخول، لوحة التحكم، التقارير، وطباعة العلامات.</p>
             </aside>
+          </div>
+        
+          <div class="card card-pad" style="margin-top:16px;">
+            <h3 style="margin:0 0 4px; font-size:13px;">الوحدات والحالات المرجعية</h3>
+            <p style="margin:0 0 14px; color:var(--muted); font-size:11px;">تُستخدم عند احتساب الكميات وعرض الحالات في الجداول والتقارير.</p>
+            <div class="form-grid">
+              <div class="field"><label for="decimalPlaces">أرقام بعد الفاصلة</label><select class="select" id="decimalPlaces"><option>2</option><option>1</option><option>0</option><option>3</option></select></div>
+              <div class="field"><label for="roundingMode">قواعد التقريب</label><select class="select" id="roundingMode"><option>أقرب قيمة كاملة</option><option>على الْأعلى</option><option>على الْأقل</option></select></div>
+              <div class="field"><label for="allowNegative">السماح بالرصيد السالب</label><label class="checkbox" for="allowNegative"><input type="checkbox" id="allowNegative"> إظهار تنبيه فقط</label></div>
+              <div class="field"><label for="reorderPoint">عتبة إعادة الطلب</label><input class="input" id="reorderPoint" type="number" min="0" value="10"></div>
+            </div>
+            <div style="height:1px; background:var(--border); margin:18px 0;"></div>
+            <h3 style="margin:0 0 4px; font-size:13px;">التنبيهات والقواعد</h3>
+            <p style="margin:0 0 14px; color:var(--muted); font-size:11px;">تحديد الشروط التي تُطلق تنبيهًا أو ترفع طلب موافقة تلقائيًا.</p>
+            <div class="form-grid">
+              <div class="field"><label for="lowStockAlert">تنبيه المخزون المنخفض عند</label><input class="input" id="lowStockAlert" type="number" min="0" value="5"></div>
+              <div class="field"><label for="overdueDays">تنبيه تأخر الأمر عن الموعد بـ</label><input class="input" id="overdueDays" type="number" min="1" value="2"></div>
+              <div class="field"><label for="approvalLimit">حد الموافقة التلقائية</label><input class="input" id="approvalLimit" type="number" min="0" value="500"></div>
+              <div class="field"><label for="labelPaper">حجم تسمية افتراضي</label><select class="select" id="labelPaper"><option>A4 · 4×3</option><option>A4 · 2×2</option><option>A5 · 6×4</option></select></div>
+            </div>
           </div>
         </section>
       </main>
@@ -2488,7 +2507,7 @@
   <div class="modal-overlay" id="userModal" aria-hidden="true">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="userModalTitle">
       <div class="modal-header">
-        <div><h3 id="userModalTitle">إضافة مستخدم</h3><p>سيُمنح الدور المحدد، ويمكن تغيير الصلاحيات لاحقًا من صفحة الإدارة.</p></div>
+        <div><h3 id="userModalTitle">إضافة مستخدم</h3><p>سيُمنح الدور المحدد، ويمكن تغيير الدور والحالة من هذه النافذة نفسها.</p></div>
         <button class="icon-button" data-close="userModal" aria-label="إغلاق"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
       </div>
       <div class="modal-body">
@@ -2523,6 +2542,7 @@
         <div class="form-grid">
           <div class="field"><label for="maintenanceAsset">الأصل أو الصنف</label><input class="input" id="maintenanceAsset" placeholder="مثال: جهاز تكييف ياتكي — قاعة الإدارية"></div>
           <div class="field"><label for="maintenanceType">النوع</label><select class="select" id="maintenanceType"><option>دورية</option><option>فحص</option><option>إصلاح</option><option>صيانة وقائية</option></select></div>
+          <div class="field"><label for="maintenanceTeam">الفريق المسؤول</label><select class="select" id="maintenanceTeam"><option>فريق الصيانة</option><option>فريق التبريد</option><option>فريق المولدات</option><option>فريق الميكانيك</option></select></div>
           <div class="field"><label for="maintenancePriority">الأولوية</label><select class="select" id="maintenancePriority"><option>عالية</option><option>عادية</option><option>منخفضة</option></select></div>
           <div class="field"><label for="maintenanceDue">الاستحقاق</label><input class="input" id="maintenanceDue" type="date" value="2026-12-14"></div>
           <div class="field full"><label for="maintenanceNotes">وصف الأمر</label><textarea class="textarea" id="maintenanceNotes" placeholder="اذكر العطل أو الفحص المطلوب…"></textarea></div>
@@ -2548,6 +2568,7 @@
         <div class="form-grid">
           <div class="field"><label for="custodyAsset">الأصل أو الصنف</label><input class="input" id="custodyAsset" placeholder="مثال: جهاز تكييف ياتكي — قاعة الإدارية"></div>
           <div class="field"><label for="custodyEmployee">الموظف المسؤول</label><input class="input" id="custodyEmployee" placeholder="مثال: سارة حسن"></div>
+          <div class="field"><label for="custodyDepartment">القسم</label><select class="select" id="custodyDepartment"><option>الإدارة</option><option>المخزون</option><option>الصيانة</option><option>التعبئة</option></select></div>
           <div class="field"><label for="custodyType">نوع العهدة</label><select class="select" id="custodyType"><option>استخدام داخلي</option><option>استعارة مؤقتة</option><option>صيانة خارجية</option></select></div>
           <div class="field"><label for="custodyDate">الإرجاع المتوقع</label><input class="input" id="custodyDate" type="date" value="2026-12-13"></div>
           <div class="field full"><label for="custodyNote">ملاحظة</label><textarea class="textarea" id="custodyNote" placeholder="اذكر سبب التعيين أو أي شرط…"></textarea></div>
@@ -2600,8 +2621,9 @@
         <div class="field"><label for="tableName">اسم الجدول</label><input class="input" id="tableName" placeholder="مثال: خزانات الماء"></div>
         <div class="field" style="margin-top:14px;"><label>الأعمدة</label>
           <div id="tableFields" style="display:flex; flex-direction:column; gap:8px;">
-            <div class="form-row"><input class="input" placeholder="اسم الحقل" style="flex:1;"><select class="select" aria-label="نوع الحقل"><option>نص</option><option>رقم</option><option>تاريخ</option><option>اختيار</option></select><label class="checkbox"><input type="checkbox"> مطلوب</label><button class="row-action" aria-label="إزالة"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-close"></use></svg></button></div>
+            <div class="form-row"><input class="input" placeholder="اسم الحقل" style="flex:1;"><select class="select" aria-label="نوع الحقل"><option>نص</option><option>رقم</option><option>تاريخ</option><option>اختيار</option></select><label class="checkbox"><input type="checkbox"> مطلوب</label><button class="row-action" data-action="remove-table-field" aria-label="إزالة"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-close"></use></svg></button></div>
           </div>
+          <button class="btn btn-ghost btn-sm" data-action="add-table-field" style="margin-top:10px;">+ إضافة حقل</button>
         </div>
         <div class="workflow-note" style="margin-top:14px;">
           <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
@@ -2804,6 +2826,22 @@
       <div class="modal-body" id="historyModalBody"></div>
       <div class="modal-footer">
         <button class="btn btn-secondary" data-close="historyModal">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       نافذة عرض صف تفصيلي
+       ============================================================ -->
+  <div class="modal-overlay" id="rowDetailModal" aria-hidden="true">
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="rowDetailTitle">
+      <div class="modal-header">
+        <div><h3 id="rowDetailTitle">تفاصيل السجل</h3><p>عرض قراءة للبيانات المسجلة في الصف؛ ولا تتغيّر هذه القيمة إلا من نموذج الإدخال المخصص.</p></div>
+        <button class="icon-button" data-close="rowDetailModal" aria-label="إغلاق"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+      </div>
+      <div class="modal-body" id="rowDetailBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="rowDetailModal">إغلاق</button>
       </div>
     </div>
   </div>

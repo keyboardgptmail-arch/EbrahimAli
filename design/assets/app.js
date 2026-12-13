@@ -22,6 +22,8 @@
   let printPayload = null;
   let requestSeq = 419;
   let inspectionSeq = 119;
+  let maintenanceSeq = 22;
+  let custodySeq = 31;
 
   const PRINT_REFS = {
     dashboard: 'DSH', inventory: 'INV', asset: 'AST', stocktake: 'STK',
@@ -180,7 +182,15 @@
         ['عنصر الشعار النصي', controlValue('#logoText')],
         ['لغة الواجهة', controlValue('#defaultLanguage')],
         ['الوضع الافتراضي', controlValue('#themeMode')],
-        ['كثافة الواجهة', controlValue('#density')]
+        ['كثافة الواجهة', controlValue('#density')],
+        ['أرقام بعد الفاصلة', controlValue('#decimalPlaces')],
+        ['قواعد التقريب', controlValue('#roundingMode')],
+        ['السماح بالرصيد السالب', $('#allowNegative')?.checked ? 'مسموح مع تنبيه' : 'ممنوع'],
+        ['عتبة إعادة الطلب', controlValue('#reorderPoint')],
+        ['تنبيه المخزون المنخفض عند', controlValue('#lowStockAlert')],
+        ['تنبيه التأخر عن الموعد بـ', controlValue('#overdueDays')],
+        ['حد الموافقة التلقائية', controlValue('#approvalLimit')],
+        ['حجم التسمية الافتراضي', controlValue('#labelPaper')]
       ];
       headers = ['الإعداد', 'القيمة'];
     } else {
@@ -253,6 +263,32 @@
     if (payload) PRINT_STAGE.innerHTML = buildPrintSheet(payload);
   });
 
+  function csvCell(value) {
+    return `"${String(value == null ? '' : value).replace(/"/g, '""')}"`;
+  }
+
+  function tableToCsv(table) {
+    if (!table) return '';
+    const headers = Array.from(table.querySelectorAll('thead th')).map((th) => th.textContent.trim()).filter(Boolean);
+    const rows = Array.from(table.querySelectorAll('tbody tr')).map((row) => (
+      Array.from(row.children).filter((cell) => !cell.querySelector('.row-actions')).map((cell) => (cell.innerText || cell.textContent || '').trim())
+    ));
+    return [headers, ...rows].map((row) => row.map(csvCell).join(',')).join('\n');
+  }
+
+  function downloadCsv(filename, csv) {
+    if (!window.URL || !URL.createObjectURL) return false;
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   function labelSheetHead(title, subtitle) {
     return `<div class="print-head">
       <div class="print-brand">
@@ -286,6 +322,18 @@
     if (!preview) return;
     PRINT_STAGE.innerHTML = `<div class="print-doc">${labelSheetHead('تسمية أصل', 'تسمية مفردة')}${preview.outerHTML}
       <div class="print-foot"><span>نظام إدارة المخازن والأصول — وثيقة محلية</span><span>LBL-2026-1213</span></div>
+    </div>`;
+    window.print();
+  }
+
+  function printLabelByCode(code) {
+    PRINT_STAGE.innerHTML = `<div class="print-doc">${labelSheetHead('إعادة طباعة تسمية', 'تسمية مفردة')}
+      <div class="label-preview">
+        <div class="label-top"><strong>إعادة طباعة</strong><span class="badge badge-teal">${escapeHtml(code)}</span></div>
+        <div class="barcode" aria-hidden="true"></div>
+        <div class="label-code">${escapeHtml(code)} · استرجاع من سجل الطباعة</div>
+      </div>
+      <div class="print-foot"><span>نظام إدارة المخازن والأصول — وثيقة محلية</span><span>${escapeHtml(code)}</span></div>
     </div>`;
     window.print();
   }
@@ -689,7 +737,38 @@
     if (event.target === itemModal) closeItemModal();
   });
   $('#itemModalSave')?.addEventListener('click', () => {
-    showToast('تم إنشاء الصنف بنجاح.');
+    const name = $('#newItemName')?.value.trim();
+    if (!name) {
+      showToast('اسم الصنف مطلوب قبل الحفظ.');
+      return;
+    }
+    const table = $('#inventoryTable');
+    if (!table) return;
+    const category = $('#newItemCategory')?.value || 'مستلزمات';
+    const unit = $('#newItemUnit')?.value || 'وحدة';
+    let code = $('#newItemCode')?.value.trim();
+    if (!code) {
+      const family = { تبريد: '2400', معدات: '1200', عبوات: '2400', مستلزمات: '080' }[category] || '000';
+      const used = new Set(Array.from(table.querySelectorAll('tbody tr')).map((row) => row.dataset.code));
+      let sequence = 1;
+      do { code = `IC-${family}-${String(sequence).padStart(3, '0')}`; sequence += 1; } while (used.has(code));
+    }
+    const row = document.createElement('tr');
+    row.dataset.code = code;
+    row.dataset.name = name;
+    row.dataset.category = category;
+    row.dataset.unit = unit;
+    row.dataset.stock = '0';
+    row.dataset.available = '0';
+    row.dataset.reserved = '0';
+    row.dataset.location = 'غير محدد';
+    row.dataset.status = 'جديد';
+    row.dataset.verified = 'غير';
+    row.innerHTML = `<td class="strong">${escapeHtml(code)}</td><td><div class="item-title">${escapeHtml(name)}</div><div class="item-code">صنف جديد</div></td><td>${escapeHtml(category)}</td><td>${escapeHtml(unit)}</td><td class="num strong">0</td><td class="num">0</td><td class="num">0</td><td><span class="muted">غير محدد</span></td><td><span class="badge badge-neutral"><span class="dot"></span>جديد</span></td><td class="muted">الآن</td><td><div class="row-actions"><button class="row-action" aria-label="تفاصيل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-eye"></use></svg></button><button class="row-action" aria-label="إجراء"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-more"></use></svg></button></div></td>`;
+    table.tBodies[0].insertBefore(row, table.tBodies[0].firstChild);
+    const countBadge = $('#inventoryCount');
+    if (countBadge) countBadge.textContent = String((parseInt(String(countBadge.textContent).replace(/,/g, ''), 10) || 0) + 1).replace(/\B(?=(\d{3})+(?=\D))/g, ',');
+    showToast(`تم إنشاء الصنف ${code} بنجاح.`);
     closeItemModal();
   });
 
@@ -868,6 +947,25 @@
     ]);
   }
 
+  function appendTableFieldRow(type) {
+    const container = $('#tableFields');
+    if (!container) return;
+    const row = document.createElement('div');
+    row.className = 'form-row';
+    row.innerHTML = `<input class="input" placeholder="اسم الحقل" style="flex:1;">
+      <select class="select" aria-label="نوع الحقل">${['نص', 'رقم', 'تاريخ', 'اختيار'].map((option) => `<option${option === type ? ' selected' : ''}>${option}</option>`).join('')}</select>
+      <label class="checkbox"><input type="checkbox"> مطلوب</label>
+      <button class="row-action" data-action="remove-table-field" aria-label="إزالة"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-close"></use></svg></button>`;
+    container.appendChild(row);
+  }
+
+  function refreshUsersSummary() {
+    const rows = $$('#usersTable tbody tr');
+    const active = rows.filter((row) => (row.dataset.userStatus || '') !== 'معطل').length;
+    const summary = $('#usersSummary');
+    if (summary) summary.textContent = `${rows.length} حسابات · ${active} نشطة`;
+  }
+
   document.addEventListener('click', (event) => {
     const closeButton = event.target.closest('[data-close]');
     if (closeButton) {
@@ -875,26 +973,151 @@
       return;
     }
     const saveButton = event.target.closest('[data-save]');
+    if (!saveButton) return;
+    const modalId = saveButton.dataset.save;
     if (saveButton) {
-      const modalId = saveButton.dataset.save;
-      const messages = {
-        userModal: 'تم إنشاء المستخدم بنجاح.',
-        maintenanceModal: 'تم إنشاء أمر الصيانة.',
-        custodyModal: 'تم تسجيل العهدة.',
-        tableModal: 'تم إنشاء الجدول الديناميكي.',
-        transferModal: 'تم حفظ المسودة، ويمكن إرسالها للموافقة لاحقًا.',
-        requestModal: 'تم تسجيل الطلب ووجّه إلى الفريق المختص.',
-        inspectionModal: 'تم تسجيل الفحص وثبت في السجل.',
-        putawayModal: 'تم إضافة المهمة إلى قائمة التخزين.'
-      };
-      if (modalId === 'requestModal') addRequestRow();
-      if (modalId === 'inspectionModal') addInspectionRow();
-      if (modalId === 'putawayModal') addPutawayRow();
-      showToast(messages[modalId] || 'تم حفظ التغييرات.');
+      if (modalId === 'tableModal') {
+        const name = $('#tableName')?.value.trim();
+        const fields = $$('#tableFields .form-row').map((row) => ({
+          name: row.querySelector('input')?.value.trim() || '',
+          type: row.querySelector('select')?.value || 'نص',
+          required: Boolean(row.querySelector('input[type="checkbox"]')?.checked)
+        })).filter((field) => field.name);
+        if (!name) { showToast('اسم الجدول مطلوب.'); return; }
+        if (!fields.length) { showToast('أضف حقلًا واحدًا على الأقل.'); return; }
+        const typesSummary = Array.from(new Set(fields.map((field) => field.type))).join('، ');
+        const modal = document.getElementById(modalId);
+        if (modal.dataset.mode === 'edit') {
+          const row = $$('#tablesTable tbody tr').find((item) => item.dataset.tableName === modal.dataset.tableName);
+          if (row) {
+            row.dataset.tableCount = String(fields.length);
+            row.dataset.tableTypes = typesSummary;
+            row.children[0].innerHTML = `<span class="strong">${escapeHtml(name)}</span>`;
+            row.children[1].textContent = String(fields.length);
+            row.children[3].textContent = typesSummary;
+            row.children[4].textContent = 'الآن';
+          }
+          showToast('تم تحديث تعريف الجدول.');
+        } else {
+          insertTableRow('tablesTable', [
+            `<span class="strong">${escapeHtml(name)}</span>`,
+            String(fields.length),
+            '0',
+            escapeHtml(typesSummary),
+            'الآن',
+            '<span class="badge badge-green"><span class="dot"></span>نشط</span>',
+            `<div class="row-actions"><button class="row-action" data-action="edit-table" aria-label="تعديل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-edit"></use></svg></button></div>`
+          ]);
+          showToast('تم إنشاء الجدول الديناميكي بنجاح.');
+        }
+        closeModal(modalId);
+        return;
+      }
+      if (modalId === 'userModal') {
+        const modal = document.getElementById(modalId);
+        const username = $('#newUsername')?.value.trim();
+        if (!username) { showToast('اسم المستخدم مطلوب.'); return; }
+        const role = $('#newRole')?.value || 'مستخدم';
+        const status = $('#newUserStatus')?.value || 'نشط';
+        const roleClass = role === 'مدير' ? 'badge-teal' : role === 'مستخدم' || role === 'عرض فقط' ? 'badge-neutral' : 'badge-blue';
+        const statusClass = status === 'نشط' ? 'badge-green' : status === 'معطل' ? 'badge-amber' : 'badge-neutral';
+        if (modal.dataset.mode === 'edit') {
+          const row = $$('#usersTable tbody tr').find((item) => item.dataset.userUsername === modal.dataset.username);
+          if (row) {
+            row.dataset.userUsername = username;
+            row.dataset.userRole = role;
+            row.dataset.userStatus = status;
+            row.children[0].innerHTML = `<div class="item-title">${escapeHtml(username)}</div><div class="item-code">${escapeHtml(username)}</div>`;
+            row.children[1].innerHTML = `<span class="badge ${roleClass}">${escapeHtml(role)}</span>`;
+            row.children[2].innerHTML = `<span class="badge ${statusClass}"><span class="dot"></span>${escapeHtml(status)}</span>`;
+          }
+          modal.dataset.mode = '';
+          refreshUsersSummary();
+          showToast('تم تحديث بيانات الحساب بنجاح.');
+          closeModal(modalId);
+          return;
+        }
+        const row = document.createElement('tr');
+        row.dataset.userUsername = username;
+        row.dataset.userRole = role;
+        row.dataset.userStatus = status;
+        row.innerHTML = `<td><div class="item-title">${escapeHtml(username)}</div><div class="item-code">${escapeHtml(username)}</div></td><td><span class="badge ${roleClass}">${escapeHtml(role)}</span></td><td><span class="badge ${statusClass}"><span class="dot"></span>${escapeHtml(status)}</span></td><td class="muted">الآن</td><td>ثابت</td><td><div class="row-actions"><button class="row-action" data-action="edit-user" aria-label="تعديل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-edit"></use></svg></button></div></td>`;
+        $('#usersTable tbody').insertBefore(row, $('#usersTable tbody').firstChild);
+        modal.dataset.mode = '';
+        refreshUsersSummary();
+        showToast(`تم إنشاء حساب ${username} بنجاح.`);
+        closeModal(modalId);
+        return;
+      }
+      if (modalId === 'maintenanceModal') {
+        const asset = $('#maintenanceAsset')?.value.trim();
+        if (!asset) { showToast('حدد الأصل أو الصنف قبل الحفظ.'); return; }
+        const type = $('#maintenanceType')?.value || 'دورية';
+        const priority = $('#maintenancePriority')?.value || 'عادية';
+        const team = $('#maintenanceTeam')?.value || 'فريق الصيانة';
+        const due = formatDateInput($('#maintenanceDue')?.value);
+        const priorityClass = priority === 'عالية' ? 'badge-red' : priority === 'منخفضة' ? 'badge-blue' : 'badge-amber';
+        maintenanceSeq += 1;
+        const ref = `MNT-2026-${String(maintenanceSeq).padStart(5, '0')}`;
+        insertTableRow('maintenanceTable', [
+          `<span class="strong">${ref}</span>`,
+          escapeHtml(asset),
+          escapeHtml(type),
+          `<span class="badge ${priorityClass}">${escapeHtml(priority)}</span>`,
+          escapeHtml(team),
+          `<span class="muted">${escapeHtml(due)}</span>`,
+          '<span class="badge badge-amber"><span class="dot"></span>مفتوح</span>',
+          '<div class="row-actions"><button class="row-action" data-action="row-detail" aria-label="تفاصيل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-eye"></use></svg></button></div>'
+        ]);
+        showToast(`تم إنشاء الأمر ${ref} بنجاح.`);
+        closeModal(modalId);
+        return;
+      }
+      if (modalId === 'custodyModal') {
+        const employee = $('#custodyEmployee')?.value.trim();
+        const asset = $('#custodyAsset')?.value.trim();
+        if (!employee || !asset) { showToast('حدد الموظف والأصل أو الصنف.'); return; }
+        const department = $('#custodyDepartment')?.value || '—';
+        const type = $('#custodyType')?.value || 'استخدام داخلي';
+        const due = formatDateInput($('#custodyDate')?.value);
+        custodySeq += 1;
+        const ref = `CTY-2026-${String(custodySeq).padStart(4, '0')}`;
+        insertTableRow('custodyTable', [
+          `<div class="item-title">${escapeHtml(employee)}</div><div class="item-code">${escapeHtml(ref)}</div>`,
+          escapeHtml(department),
+          escapeHtml(asset),
+          escapeHtml(type),
+          '<span class="muted">اليوم</span>',
+          `<span class="muted">${escapeHtml(due)}</span>`,
+          '<span class="badge badge-green"><span class="dot"></span>نشط</span>',
+          '<div class="row-actions"><button class="row-action" data-action="row-detail" aria-label="تفاصيل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-eye"></use></svg></button></div>'
+        ]);
+        showToast(`تم تسجيل العهدة ${ref} بنجاح.`);
+        closeModal(modalId);
+        return;
+      }
+      if (modalId === 'requestModal') {
+        addRequestRow();
+        showToast('تم تسجيل الطلب ووجّه إلى الفريق المختص.');
+        closeModal(modalId);
+        return;
+      }
+      if (modalId === 'inspectionModal') {
+        addInspectionRow();
+        showToast('تم تسجيل الفحص وثبت في السجل.');
+        closeModal(modalId);
+        return;
+      }
+      if (modalId === 'putawayModal') {
+        addPutawayRow();
+        showToast('تم إضافة المهمة إلى قائمة التخزين.');
+        closeModal(modalId);
+        return;
+      }
+      showToast('تم حفظ التغييرات.');
       closeModal(modalId);
     }
   });
-
   document.addEventListener('click', (event) => {
     const overlay = event.target.closest('.modal-overlay');
     if (overlay && event.target === overlay && overlay.id) {
@@ -953,6 +1176,29 @@
   }
 
   /* ----------------------------------------------------------
+     أغطية التصفية في مخزون الأصناف
+     ---------------------------------------------------------- */
+  const inventoryTabs = $$('.inventory-tabs .tab');
+  inventoryTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const mode = tab.dataset.tab || 'all';
+      inventoryTabs.forEach((item) => {
+        const isActive = item === tab;
+        item.classList.toggle('active', isActive);
+        item.setAttribute('aria-selected', String(isActive));
+      });
+      $$('#inventoryTable tbody tr').forEach((row) => {
+        const status = row.dataset.status || '';
+        const verified = row.dataset.verified || '';
+        const hide = (mode === 'low' && !status.includes('منخفض'))
+          || (mode === 'moving' && !status.includes('محجوز'))
+          || (mode === 'unverified' && verified !== 'غير');
+        row.classList.toggle('tab-hidden', mode !== 'all' && hide);
+      });
+    });
+  });
+
+  /* ----------------------------------------------------------
      إجراءات الواجهة
      ---------------------------------------------------------- */
   document.addEventListener('click', (event) => {
@@ -971,6 +1217,12 @@
         const el = $(selector);
         if (el) el.value = selector.includes('Search') ? '' : el.options[0].value;
       });
+      $$('#inventoryTable tbody tr').forEach((row) => row.classList.remove('tab-hidden'));
+      $$('.inventory-tabs .tab').forEach((tab) => {
+        const isActive = tab.dataset.tab === 'all';
+        tab.classList.toggle('active', isActive);
+        tab.setAttribute('aria-selected', String(isActive));
+      });
       showToast('تم مسح عوامل التصفية.');
       return;
     }
@@ -986,7 +1238,36 @@
     }
 
     if (action === 'export') {
-      showToast('جارٍ تجهيز ملف Excel…');
+      const view = actionEl.closest('.view')?.dataset.view || 'inventory';
+      const table = view === 'cost' ? $('#costTable') : $('#inventoryTable');
+      if (table) {
+        downloadCsv(view === 'cost' ? 'التكلفة-و-الاستهلاك.csv' : 'المخزون.csv', tableToCsv(table));
+        showToast('تم تجهيز ملف CSV للتنزيل.');
+        return;
+      }
+      showToast('لا توجد بيانات متاحة للتصدير.');
+      return;
+    }
+
+    if (action === 'row-detail') {
+      const row = actionEl.closest('tr');
+      if (!row) return;
+      const table = row.closest('table');
+      const headers = table ? Array.from(table.querySelectorAll('thead th')).map((th) => th.textContent.trim()).filter(Boolean) : [];
+      const cells = Array.from(row.children).filter((cell) => !cell.querySelector('.row-actions'));
+      const rows = cells.map((cell, index) => {
+        const label = headers[index] && headers[index] !== 'إجراءات' ? headers[index] : `الحقل ${index + 1}`;
+        const value = cell.innerText || cell.textContent || '';
+        return `<tr><th scope="row">${escapeHtml(label)}</th><td>${escapeHtml(value.trim())}</td></tr>`;
+      }).join('');
+      $('#rowDetailTitle').textContent = cells[0] ? `تفاصيل: ${(cells[0].textContent || '').trim()}` : 'تفاصيل السجل';
+      $('#rowDetailBody').innerHTML = `<div class="table-wrap"><table class="data-table"><tbody>${rows}</tbody></table></div>`;
+      openModal('rowDetailModal');
+      return;
+    }
+
+    if (action === 'settings') {
+      navigate('settings');
       return;
     }
 
@@ -1007,6 +1288,33 @@
 
     if (action === 'custody') {
       openModal('custodyModal');
+      return;
+    }
+
+    if (action === 'add-table-field') {
+      appendTableFieldRow('نص');
+      return;
+    }
+
+    if (action === 'remove-table-field') {
+      const row = actionEl.closest('.form-row');
+      if (row) row.remove();
+      return;
+    }
+
+    if (action === 'edit-table') {
+      const row = actionEl.closest('tr');
+      if (!row) return;
+      const modal = $('#tableModal');
+      const count = Math.max(1, parseInt(row.dataset.tableCount || '3', 10));
+      const types = (row.dataset.tableTypes || 'نص').split('،');
+      $('#tableName').value = row.dataset.tableName || '';
+      $('#tableFields').innerHTML = '';
+      for (let index = 0; index < count; index += 1) appendTableFieldRow(types[index % types.length]);
+      modal.dataset.mode = 'edit';
+      modal.dataset.tableName = row.dataset.tableName || '';
+      $('#tableModalTitle').textContent = 'تعديل الجدول';
+      openModal('tableModal');
       return;
     }
 
@@ -1081,6 +1389,23 @@
       return;
     }
 
+    if (action === 'edit-user') {
+      const row = actionEl.closest('tr');
+      if (!row) return;
+      const modal = $('#userModal');
+      const data = row.dataset;
+      $('#newUsername').value = data.userUsername || '';
+      $('#newPassword').value = '';
+      $('#newPassword').placeholder = 'اترك الحقل فارغًا للاحتفاظ بكلمة المرور الحالية';
+      $('#newRole').value = data.userRole || 'مستخدم';
+      $('#newUserStatus').value = data.userStatus === 'معطل' ? 'معطل' : 'نشط';
+      modal.dataset.mode = 'edit';
+      modal.dataset.username = data.userUsername || '';
+      $('#userModalTitle').textContent = 'تعديل حساب';
+      openModal('userModal');
+      return;
+    }
+
     if (action === 'add-user') {
       openModal('userModal');
       return;
@@ -1139,7 +1464,18 @@
       return;
     }
 
-    if (action === 'save-count' || action === 'export-count') {
+    if (action === 'export-count') {
+      const table = $('#stocktakeTable');
+      if (table) {
+        downloadCsv('جلسه-الجرد.csv', tableToCsv(table));
+        showToast('تم تجهيز ملف CSV لجلسة الجرد.');
+        return;
+      }
+      showToast('لا توجد جداول جرد للتصدير.');
+      return;
+    }
+
+    if (action === 'save-count') {
       showToast('تم حفظ حالة الجلسة محليًا للمراجعة.');
       return;
     }
@@ -1170,7 +1506,13 @@
     }
 
     if (action === 'export-audit') {
-      showToast('جارٍ تجهيز ملف CSV لسجل التدقيق…');
+      const table = $('#auditTable');
+      if (table) {
+        downloadCsv('سجل-التدقيق.csv', tableToCsv(table));
+        showToast('تم تجهيز ملف CSV لسجل التدقيق.');
+        return;
+      }
+      showToast('لا توجد أحداث متاحة للتصدير.');
       return;
     }
 
@@ -1179,13 +1521,77 @@
       return;
     }
 
+    if (action === 'quick-report') {
+      navigate('reports');
+      return;
+    }
+
+    if (action === 'remove-transfer-line') {
+      const row = actionEl.closest('tr');
+      if (!row) return;
+      row.remove();
+      const table = row.parentElement;
+      showToast(table && table.rows.length ? 'تم حذف السطر من طلب النقل.' : 'لم تبقَ خطوط في طلب النقل.');
+      return;
+    }
+
+    if (action === 'review-row') {
+      const row = actionEl.closest('tr');
+      if (!row) return;
+      row.classList.toggle('is-review');
+      showToast(row.classList.contains('is-review')
+        ? 'تم وضع الصف تحت المراجعة؛ يمكن تصحيح العدد قبل إنهاء الجلسة.'
+        : 'أُزيل التصنيف المؤقت للمراجعة من الصف.');
+      return;
+    }
+
+    if (action === 'restore-backup') {
+      const row = actionEl.closest('tr');
+      const code = actionEl.dataset.backup;
+      if (row && code) {
+        const statusCell = row.children[4];
+        if (statusCell) {
+          statusCell.innerHTML = '<span class="badge badge-green"><span class="dot"></span>تمت الاستعادة</span>';
+        }
+        showToast(`تمت استعادة النسخة ${code} إلى قاعدة البيانات المحلية.`);
+        return;
+      }
+      showToast('اختر نسخة احتياطية ثم تأكد من نقاط الاستعادة قبل التنفيذ.');
+      return;
+    }
+
+    if (action === 'reprint-label') {
+      const code = actionEl.dataset.label;
+      if (!code) return;
+      printLabelByCode(code);
+      showToast(`جارٍ إعادة طباعة ${code}…`);
+      return;
+    }
+
     if (action === 'run-report') {
+      const type = $('#reportType')?.value || 'حركة المخزون';
+      const warehouse = $('#reportWarehouse')?.value || 'جميع المستودعات';
+      const from = formatDateInput($('#reportDateFrom')?.value);
+      const to = formatDateInput($('#reportDateTo')?.value);
+      const sheet = $('#view-reports .report-sheet');
+      if (sheet) {
+        const heading = sheet.querySelector('h2');
+        const meta = sheet.querySelector('.report-meta');
+        if (heading) heading.textContent = `تقرير ${type}`;
+        if (meta) meta.textContent = `الفترة: ${from} – ${to} · ${warehouse}`;
+      }
       showToast('تم تحديث معاينة التقرير بناءً على المعايير المحددة.');
       return;
     }
 
     if (action === 'export-report') {
-      showToast('جارٍ تجهيز ملف PDF. سيتم تضمين الهجرة واللامسة وفق إعدادات النظام.');
+      const table = $('#view-reports .report-sheet table');
+      if (table) {
+        downloadCsv('تقرير-المخزون.csv', tableToCsv(table));
+        showToast('تم تجهيز ملف CSV للتقرير.');
+        return;
+      }
+      showToast('لا توجد بيانات متاحة للتصدير.');
       return;
     }
 
@@ -1200,7 +1606,20 @@
     }
 
     if (action === 'upload-attachment') {
-      showToast('يمكن إرفاق ملف من جهازك عند تنفيذ الإضافة الفعلية.');
+      const picker = document.createElement('input');
+      picker.type = 'file';
+      picker.addEventListener('change', () => {
+        const file = picker.files && picker.files[0];
+        const list = $('#view-asset .attachment-list');
+        if (!file || !list) return;
+        const row = document.createElement('div');
+        row.className = 'attachment-row';
+        const size = file.size > 1048576 ? `${(file.size / 1048576).toFixed(1)} ميجابايت` : `${Math.max(1, Math.round(file.size / 1024))} كيلوبايت`;
+        row.innerHTML = `<span class="file-icon"><svg class="icon" aria-hidden="true"><use href="#i-attachment"></use></svg></span><div><strong>${escapeHtml(file.name)}</strong><span>${escapeHtml(file.type || 'ملف')} · ${size} · تم الإرفاق الآن</span></div><span class="badge badge-green"><span class="dot"></span>جديد</span>`;
+        list.insertBefore(row, list.firstChild);
+        showToast('تم إرفاق الملف بنجاح.');
+      });
+      picker.click();
       return;
     }
 
@@ -1231,11 +1650,18 @@
     }
 
     if (action === 'export-metadata') {
-      showToast('جارٍ تجهيز ملف وصف الجداول…');
+      const rows = $$('#tablesTable tbody tr').map((row) => (
+        Array.from(row.children).filter((cell) => !cell.querySelector('.row-actions')).map((cell) => (cell.innerText || cell.textContent || '').trim())
+      ));
+      if (!rows.length) { showToast('لا توجد جداول لتصديرها.'); return; }
+      downloadCsv('تعريفات-الجداول.csv', [['الجدول', 'عدد الأعمدة', 'عدد السجلات', 'أنواع الحقول', 'آخر تعديل', 'الحالة'], ...rows].map((row) => row.map(csvCell).join(',')).join('\n'));
+      showToast('تم تجهيز ملف تعريف الجداول.');
       return;
     }
 
     if (action === 'run-health') {
+      const stamp = $('#healthStamp');
+      if (stamp) stamp.textContent = 'آخر فحص: اليوم ' + new Date().toLocaleTimeString('ar-YE', { hour: '2-digit', minute: '2-digit' });
       showToast('تمت فحوص الصحة، ولا توجد حالات توقيف.');
       return;
     }
