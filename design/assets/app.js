@@ -1910,7 +1910,7 @@
         showToast('لا توجد بيانات متاحة للتصدير.');
         return;
       }
-      const headerCells = Array.from(head.rows[0].cells).filter((cell) => !cell.classList.contains('sr-only'));
+      const headerCells = Array.from(head.rows[0].cells).filter((cell) => !cell.classList.contains('col-check') && !cell.classList.contains('sr-only') && !cell.querySelector('.sr-only'));
       const headers = headerCells.map((cell) => textOf(cell)).filter((header) => header.trim() !== '');
       const rows = Array.from(body.rows).map((row) => Array.from(row.children)
         .filter((cell) => !cell.querySelector('.row-actions') && !cell.classList.contains('col-check'))
@@ -1960,7 +1960,7 @@
       const rows = selectedInventoryRows();
       if (!rows.length) { showToast('لم تحدد أي صنف للتصدير.'); return; }
       const head = $('#inventoryTable').querySelector('thead');
-      const headers = Array.from(head.rows[0].cells).filter((cell) => !cell.classList.contains('col-check') && !cell.classList.contains('sr-only')).map((cell) => textOf(cell));
+      const headers = Array.from(head.rows[0].cells).filter((cell) => !cell.classList.contains('col-check') && !cell.classList.contains('sr-only') && !cell.querySelector('.sr-only')).map((cell) => textOf(cell));
       const data = rows.map((row) => Array.from(row.children).filter((cell) => !cell.classList.contains('col-check') && !cell.querySelector('.row-actions')).map((cell) => textOf(cell)));
       downloadCsv('الأصناف-المحددة.csv', [headers, ...data].map((line) => line.map(csvCell).join(',')).join('\n'));
       showToast(`تم تجهيز CSV للصنف ${rows.length} المحدد.`);
