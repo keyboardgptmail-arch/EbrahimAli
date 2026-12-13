@@ -25,6 +25,25 @@
     toastTimer = window.setTimeout(() => toast.classList.remove('show'), 3400);
   }
 
+  function setModal(id, isOpen) {
+    const modal = document.getElementById(id);
+    if (!modal) return;
+    modal.classList.toggle('open', isOpen);
+    modal.setAttribute('aria-hidden', String(!isOpen));
+    if (isOpen) {
+      const focusable = modal.querySelector('input, select, textarea, button');
+      window.setTimeout(() => focusable?.focus(), 60);
+    }
+  }
+
+  function openModal(id) {
+    setModal(id, true);
+  }
+
+  function closeModal(id) {
+    setModal(id, false);
+  }
+
   /* ----------------------------------------------------------
      التنقل بين الشاشات
      ---------------------------------------------------------- */
@@ -140,8 +159,8 @@
       const action = button.dataset.action;
       closeUserMenu();
       if (action === 'logout') showToast('تم تسجيل الخروج. هذا مثال لتفاعل القائمة.');
-      else if (action === 'profile') showToast('لوحة الملف الشخصي ستتوفر في المرحلة التالية.');
-      else showToast('صفحة الإعدادات قيد التحضير.');
+      else if (action === 'profile') showToast('ملف المستخدم يمكن تعديله من صفحة الإعدادات.');
+      else showToast('افتح الإعدادات من القائمة الجانبية.');
     });
   });
 
@@ -321,7 +340,7 @@
     if (event.target === itemModal) closeItemModal();
   });
   $('#itemModalSave')?.addEventListener('click', () => {
-    showToast('تم إنشاء الصنف بنجاح (معاينة التصميم).');
+    showToast('تم إنشاء الصنف بنجاح.');
     closeItemModal();
   });
 
@@ -414,6 +433,33 @@
     });
   });
 
+  document.addEventListener('click', (event) => {
+    const closeButton = event.target.closest('[data-close]');
+    if (closeButton) {
+      closeModal(closeButton.dataset.close);
+      return;
+    }
+    const saveButton = event.target.closest('[data-save]');
+    if (saveButton) {
+      const modalId = saveButton.dataset.save;
+      const messages = {
+        userModal: 'تم إنشاء المستخدم بنجاح.',
+        maintenanceModal: 'تم إنشاء أمر الصيانة.',
+        custodyModal: 'تم تسجيل العهدة.',
+        tableModal: 'تم إنشاء الجدول الديناميكي.'
+      };
+      showToast(messages[modalId] || 'تم حفظ التغييرات.');
+      closeModal(modalId);
+    }
+  });
+
+  document.addEventListener('click', (event) => {
+    const overlay = event.target.closest('.modal-overlay');
+    if (overlay && event.target === overlay && overlay.id) {
+      closeModal(overlay.id);
+    }
+  });
+
   /* ----------------------------------------------------------
      إجراءات الواجهة
      ---------------------------------------------------------- */
@@ -462,8 +508,37 @@
       return;
     }
 
-    if (action === 'print-label' || action === 'qr') {
-      showToast('يمكن توليد الطباعة أو بيانات QR الفعلية من قاعدة البيانات.');
+    if (action === 'new-maintenance') {
+      openModal('maintenanceModal');
+      return;
+    }
+
+    if (action === 'custody') {
+      openModal('custodyModal');
+      return;
+    }
+
+    if (action === 'new-table') {
+      openModal('tableModal');
+      return;
+    }
+
+    if (action === 'add-user') {
+      openModal('userModal');
+      return;
+    }
+
+    if (action === 'audit-log') {
+      navigate('audit');
+      return;
+    }
+
+    if (action === 'print-label') {
+      openModal('labelModal');
+      return;
+    }
+    if (action === 'qr') {
+      showToast('بيانات QR تُولَّد من المرجع الفعلي عند الطباعة أو التصدير.');
       return;
     }
 
@@ -532,18 +607,64 @@
       return;
     }
 
-    if (action === 'add-user') {
-      showToast('وظيفة إضافة مستخدم ستتوفر مع مرحلة إدارة الحسابات.');
+    if (action === 'view-all-movements') {
+      showToast('عرض سجل الحركات الكامل متاح من تفاصيل الأصل.');
       return;
     }
 
-    if (action === 'view-all-movements' || action === 'custody' || action === 'new-maintenance' || action === 'upload-attachment') {
-      showToast('سيتم تمرير هذه العملية إلى المحرك المعني عند التنفيذ الفعلي.');
+    if (action === 'upload-attachment') {
+      showToast('يمكن إرفاق ملف من جهازك عند تنفيذ الإضافة الفعلية.');
+      return;
+    }
+
+    if (action === 'save-settings') {
+      showToast('تم حفظ إعدادات النظام.');
+      return;
+    }
+
+    if (action === 'maintenance-history' || action === 'custody-history' || action === 'label-history') {
+      showToast('سجل العمليات الكامل متاح في قائمة السجلات.');
+      return;
+    }
+
+    if (action === 'label-batch') {
+      showToast('جاهز لطباعة دفعة من العلامات بعد تحديد المدى.');
+      return;
+    }
+
+    if (action === 'print-label-modal') {
+      showToast('تم تجهيز التسمية للطباعة.');
+      closeModal('labelModal');
+      return;
+    }
+
+    if (action === 'export-metadata') {
+      showToast('جارٍ تجهيز ملف وصف الجداول…');
+      return;
+    }
+
+    if (action === 'run-health') {
+      showToast('تمت فحوص الصحة، ولا توجد حالات توقيف.');
+      return;
+    }
+
+    if (action === 'health-report') {
+      showToast('جارٍ تجهيز تقرير الصحة.');
+      return;
+    }
+
+    if (action === 'backup-now') {
+      showToast('بدأ إنشاء نسخ احتياطية كاملة…');
+      return;
+    }
+
+    if (action === 'restore-backup') {
+      showToast('اختر نسخة احتياطية للتأكد من النقاط قبل الاستعادة.');
       return;
     }
 
     if (action === 'notification-more') {
-      showToast('عرض جميع الإشعارات قيد الإعداد.');
+      showToast('لا توجد إشعارات إضافية حاليًا.');
       return;
     }
   });
@@ -564,6 +685,7 @@
       closeApprovalModal();
       closeNotifications();
       closeUserMenu();
+      $$('.modal-overlay.open').forEach((modal) => modal.classList.remove('open'));
       return;
     }
 

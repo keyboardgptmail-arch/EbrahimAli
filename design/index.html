@@ -186,6 +186,10 @@
       <rect x="3" y="5" width="18" height="16" rx="2"></rect>
       <path d="M16 3v4M8 3v4M3 11h18"></path>
     </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"></circle>
+      <path d="M12 7v5l3 2"></path>
+    </symbol>
     <symbol id="i-chevron-right" viewBox="0 0 24 24">
       <path d="M9 6l6 6-6 6"></path>
     </symbol>
@@ -244,6 +248,14 @@
           <svg class="icon" aria-hidden="true"><use href="#i-asset"></use></svg>
           الأصول
         </a>
+        <a class="nav-item" href="#view-maintenance" data-nav="maintenance">
+          <svg class="icon" aria-hidden="true"><use href="#i-wrench"></use></svg>
+          الصيانة
+        </a>
+        <a class="nav-item" href="#view-custody" data-nav="custody">
+          <svg class="icon" aria-hidden="true"><use href="#i-hand"></use></svg>
+          العهد والمنح
+        </a>
         <div class="nav-section">التشغيل</div>
         <a class="nav-item" href="#view-stocktake" data-nav="stocktake">
           <svg class="icon" aria-hidden="true"><use href="#i-clipboard"></use></svg>
@@ -258,14 +270,40 @@
           الموافقات
           <span class="nav-badge" id="navApprovalBadge">7</span>
         </a>
-        <div class="nav-section">التحليل والإدارة</div>
+        <div class="nav-section">التحليل</div>
         <a class="nav-item" href="#view-reports" data-nav="reports">
           <svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg>
           التقارير
         </a>
+        <div class="nav-section">المرجعيات</div>
+        <a class="nav-item" href="#view-labels" data-nav="labels">
+          <svg class="icon" aria-hidden="true"><use href="#i-qr"></use></svg>
+          الباركود والعلامات
+        </a>
+        <a class="nav-item" href="#view-tables" data-nav="tables">
+          <svg class="icon" aria-hidden="true"><use href="#i-package"></use></svg>
+          الجداول الدينامية
+        </a>
+        <div class="nav-section">الإدارة</div>
         <a class="nav-item" href="#view-users" data-nav="users">
           <svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg>
           المستخدمون والصلاحيات
+        </a>
+        <a class="nav-item" href="#view-audit" data-nav="audit">
+          <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+          سجل التدقيق
+        </a>
+        <a class="nav-item" href="#view-health" data-nav="health">
+          <svg class="icon" aria-hidden="true"><use href="#i-database"></use></svg>
+          صحة النظام
+        </a>
+        <a class="nav-item" href="#view-backup" data-nav="backup">
+          <svg class="icon" aria-hidden="true"><use href="#i-backup"></use></svg>
+          النسخ الاحتياطي
+        </a>
+        <a class="nav-item" href="#view-settings" data-nav="settings">
+          <svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg>
+          الإعدادات
         </a>
         <a class="nav-item" href="#" data-action="search">
           <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
@@ -583,10 +621,7 @@
             <div class="filter-row">
               <div class="field grow">
                 <label for="inventorySearch">بحث</label>
-                <div class="search-field">
-                  <svg class="search-icon" aria-hidden="true"><use href="#i-search"></use></svg>
-                  <input class="input" id="inventorySearch" placeholder="الرمز، الاسم، الوصف…">
-                </div>
+                <input class="input" id="inventorySearch" placeholder="الرمز، الاسم، الوصف…">
               </div>
               <div class="field">
                 <label for="categoryFilter">الفئة</label>
@@ -1432,6 +1467,433 @@
             </aside>
           </div>
         </section>
+
+        <section class="card card-pad" style="margin-top:16px;">
+          <h3 style="margin:0 0 4px; font-size:13px;">صلاحيات الأدوار</h3>
+          <p style="margin:0 0 14px; color:var(--muted); font-size:11px;">الصلاحية الفعلية تُفرض في طبقة التطبيق، وليس فقط بإخفاء الأزرار.</p>
+          <div class="permission-grid">
+            <div class="permission-role">
+              <strong>مدير</strong>
+              <div class="mini-list">
+                <div class="mini-row"><div><div class="label">إدارة المستخدمين</div><div class="sub">إنشاء، تعطيل، تغيير الأدوار</div></div><span class="badge badge-green">مسموح</span></div>
+                <div class="mini-row"><div><div class="label">الموافقات</div><div class="sub">اعتماد أو رفض الطلبات</div></div><span class="badge badge-green">مسموح</span></div>
+                <div class="mini-row"><div><div class="label">النسخ الاحتياطي</div><div class="sub">إنشاء واستعادة</div></div><span class="badge badge-green">مسموح</span></div>
+              </div>
+            </div>
+            <div class="permission-role">
+              <strong>مشرف مخزون</strong>
+              <div class="mini-list">
+                <div class="mini-row"><div><div class="label">الحركات والتخزين</div><div class="sub">استلام، إصدار، نقل، عهد</div></div><span class="badge badge-green">مسموح</span></div>
+                <div class="mini-row"><div><div class="label">الموافقات</div><div class="sub">موافقات المستوى الأول</div></div><span class="badge badge-teal">محدد</span></div>
+                <div class="mini-row"><div><div class="label">إعدادات النظام</div><div class="sub">لا يتضمن</div></div><span class="badge badge-neutral">ممنوع</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             الصيانة
+             ============================================================ -->
+        <section class="view" id="view-maintenance" data-view="maintenance" data-title="الصيانة">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">الصيانة</h1>
+              <p class="page-subtitle">أوامر الصيانة، الفحوص الدورية، وسجلات الإنجاز والمراجعة</p>
+              <div class="header-meta">
+                <span class="badge badge-amber"><span class="dot"></span>18 أمرًا نشطًا</span>
+                <span class="badge badge-neutral">3 أمرًا مستحقة</span>
+              </div>
+            </div>
+            <div class="page-actions">
+              <button class="btn btn-secondary" data-action="maintenance-history">
+                <svg class="icon" aria-hidden="true"><use href="#i-history"></use></svg>
+                سجل الصيانة
+              </button>
+              <button class="btn btn-primary" data-action="new-maintenance">
+                <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+                أمر صيانة جديد
+              </button>
+            </div>
+          </div>
+
+          <div class="kpi-grid four">
+            <article class="card kpi-card">
+              <div class="kpi-top"><span class="kpi-label">أوامر نشطة</span><span class="kpi-icon"><svg class="icon" aria-hidden="true"><use href="#i-wrench"></use></svg></span></div>
+              <div class="kpi-value">18</div>
+              <div class="kpi-meta"><span>منها 3 مستعجلة</span></div>
+            </article>
+            <article class="card kpi-card">
+              <div class="kpi-top"><span class="kpi-label">مكتملة هذا الشهر</span><span class="kpi-icon"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span></div>
+              <div class="kpi-value">24</div>
+              <div class="kpi-meta"><span class="up">▲ 12%</span><span>مقارنة بالشهر السابق</span></div>
+            </article>
+            <article class="card kpi-card">
+              <div class="kpi-top"><span class="kpi-label">متوسط وقت الإنجاز</span><span class="kpi-icon"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg></span></div>
+              <div class="kpi-value">6.4 <small>ساعة</small></div>
+              <div class="kpi-meta"><span>أوامر الصيانة الدورية</span></div>
+            </article>
+            <article class="card kpi-card">
+              <div class="kpi-top"><span class="kpi-label">أصول تحت فحص</span><span class="kpi-icon"><svg class="icon" aria-hidden="true"><use href="#i-clipboard"></use></svg></span></div>
+              <div class="kpi-value">7</div>
+              <div class="kpi-meta"><span class="down">بحاجة إلى إغلاق</span></div>
+            </article>
+          </div>
+
+          <div class="split-layout">
+            <div class="card table-card">
+              <div class="table-toolbar">
+                <div>
+                  <h3 style="margin:0; font-size:13px;">أوامر الصيانة الحالية</h3>
+                  <p style="margin:3px 0 0; color:var(--muted); font-size:11px;">مرتبة حسب الأولوية وتاريخ الاستحقاق.</p>
+                </div>
+                <select class="select" aria-label="تصفية حسب الأولوية">
+                  <option>جميع الأولويات</option>
+                  <option>عالية</option>
+                  <option>عادية</option>
+                  <option>دورية</option>
+                </select>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>رقم الأمر</th><th>الأصل</th><th>النوع</th><th>الأولوية</th><th>الفريق</th><th>الاستحقاق</th><th>الحالة</th><th></th></tr></thead>
+                  <tbody>
+                    <tr><td class="strong">MNT-2026-000021</td><td>جهاز ضغط هواء</td><td>دورية</td><td><span class="badge badge-red">عالية</span></td><td>فريق الصيانة</td><td class="muted">اليوم</td><td><span class="badge badge-amber"><span class="dot"></span>قيد التنفيذ</span></td><td><div class="row-actions"><button class="row-action" aria-label="تفاصيل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-eye"></use></svg></button></div></td></tr>
+                    <tr><td class="strong">MNT-2026-000019</td><td>مكيف سبليت — قاعة الإدارية</td><td>دورية</td><td><span class="badge badge-amber">عادية</span></td><td>فريق التبريد</td><td class="muted">غدًا</td><td><span class="badge badge-blue"><span class="dot"></span>منتظر قطع غيار</span></td><td><div class="row-actions"><button class="row-action" aria-label="تفاصيل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-eye"></use></svg></button></div></td></tr>
+                    <tr><td class="strong">MNT-2026-000017</td><td>مولد ديزل 50 كيلو</td><td>فحص</td><td><span class="badge badge-amber">عادية</span></td><td>فريق المولدات</td><td class="muted">بعد 3 أيام</td><td><span class="badge badge-green"><span class="dot"></span>تم</span></td><td><div class="row-actions"><button class="row-action" aria-label="تفاصيل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-eye"></use></svg></button></div></td></tr>
+                    <tr><td class="strong">MNT-2026-000015</td><td>مضخة ماء — قاعة المعدات</td><td>إصلاح</td><td><span class="badge badge-red">عالية</span></td><td>فريق الميكانيك</td><td class="muted">اليوم</td><td><span class="badge badge-amber"><span class="dot"></span>بانتظار قطع غيار</span></td><td><div class="row-actions"><button class="row-action" aria-label="تفاصيل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-eye"></use></svg></button></div></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="table-footer"><span>عرض 4 من 18 أمرًا</span><button class="btn btn-ghost btn-sm" data-action="maintenance-history">عرض الكل</button></div>
+            </div>
+
+            <aside class="card side-panel">
+              <h3>متابعة سريعة</h3>
+              <div class="side-list">
+                <div class="side-item"><svg class="icon" aria-hidden="true"><use href="#i-wrench"></use></svg><div><strong>جهاز ضغط الهواء</strong><span>قيد التنفيذ · متوقع اليوم</span></div></div>
+                <div class="side-item"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg><div><strong>مضخة ماء 2 حصان</strong><span>بانتظار قطع غيار</span></div></div>
+                <div class="side-item"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><div><strong>مولد ديزل 50 كيلو</strong><span>فحص مكتمل · نتيجة طبيعية</span></div></div>
+              </div>
+              <div style="height:1px; background:var(--border); margin:16px 0;"></div>
+              <h3>قواعد الصيانة</h3>
+              <p>لا يمكن إغلاق أمر صيانة دون تسجيل نتيجة الفحص. الأوامر العالية تُشعَر إليها لإدارة المستودع قبل نهاية الدوام.</p>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             العهد والمنح
+             ============================================================ -->
+        <section class="view" id="view-custody" data-view="custody" data-title="العهد والمنح">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">العهد والمنح</h1>
+              <p class="page-subtitle">تتبع الأصول والمستلزمات المعطاة للموظفين، وتاريخ الإرجاع</p>
+              <div class="header-meta">
+                <span class="badge badge-green"><span class="dot"></span>24 عهدة نشطة</span>
+                <span class="badge badge-neutral">3 مستحقة الإرجاع</span>
+              </div>
+            </div>
+            <div class="page-actions">
+              <button class="btn btn-secondary" data-action="custody-history">
+                <svg class="icon" aria-hidden="true"><use href="#i-history"></use></svg>
+                سجل العهد
+              </button>
+              <button class="btn btn-primary" data-action="custody">
+                <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+                تعيين عهدة
+              </button>
+            </div>
+          </div>
+
+          <div class="kpi-grid four">
+            <article class="card kpi-card"><div class="kpi-top"><span class="kpi-label">عهد نشط</span><span class="kpi-icon"><svg class="icon" aria-hidden="true"><use href="#i-hand"></use></svg></span></div><div class="kpi-value">24</div><div class="kpi-meta"><span>جميع الأقسام</span></div></article>
+            <article class="card kpi-card"><div class="kpi-top"><span class="kpi-label">مستحقة الإرجاع</span><span class="kpi-icon"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg></span></div><div class="kpi-value">3</div><div class="kpi-meta"><span class="down">تحتاج متابعة</span></div></article>
+            <article class="card kpi-card"><div class="kpi-top"><span class="kpi-label">أصول معطاة</span><span class="kpi-icon"><svg class="icon" aria-hidden="true"><use href="#i-asset"></use></svg></span></div><div class="kpi-value">16</div><div class="kpi-meta"><span>أصول فردية</span></div></article>
+            <article class="card kpi-card"><div class="kpi-top"><span class="kpi-label">مستلزمات معطاة</span><span class="kpi-icon"><svg class="icon" aria-hidden="true"><use href="#i-box"></use></svg></span></div><div class="kpi-value">8</div><div class="kpi-meta"><span>كميات محدودة</span></div></article>
+          </div>
+
+          <div class="split-layout">
+            <div class="card table-card">
+              <div class="table-toolbar">
+                <div><h3 style="margin:0; font-size:13px;">العطاءات النشطة</h3><p style="margin:3px 0 0; color:var(--muted); font-size:11px;">تُظهر العهدة، تاريخ الإعطاء، والموعد المتوقع للإرجاع.</p></div>
+                <select class="select" aria-label="تصفية حسب القسم"><option>جميع الأقسام</option><option>الإدارة</option><option>المخزون</option><option>الصيانة</option></select>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>الموظف</th><th>القسم</th><th>العنصر</th><th>النوع</th><th>من تاريخ</th><th>الإرجاع</th><th>الحالة</th><th></th></tr></thead>
+                  <tbody>
+                    <tr><td><div class="item-title">سارة حسن</div><div class="item-code">sara.hassan</div></td><td>الإدارة</td><td>جهاز تكييف ياتكي</td><td>أصل</td><td class="muted">12 ديسمبر</td><td class="muted">—</td><td><span class="badge badge-green"><span class="dot"></span>نشط</span></td><td><div class="row-actions"><button class="row-action" aria-label="تفاصيل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-eye"></use></svg></button></div></td></tr>
+                    <tr><td><div class="item-title">محمد علي</div><div class="item-code">mohamed.ali</div></td><td>الصيانة</td><td>مضخة ماء 2 حصان</td><td>مستلزم</td><td class="muted">12 ديسمبر</td><td class="muted">—</td><td><span class="badge badge-green"><span class="dot"></span>نشط</span></td><td><div class="row-actions"><button class="row-action" aria-label="تفاصيل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-eye"></use></svg></button></div></td></tr>
+                    <tr><td><div class="item-title">نورة عبدالله</div><div class="item-code">noura.abdullah</div></td><td>المخزون</td><td>كرتن بلاستيك</td><td>كمية</td><td class="muted">11 ديسمبر</td><td class="muted">13 ديسمبر</td><td><span class="badge badge-amber"><span class="dot"></span>مستحقة</span></td><td><div class="row-actions"><button class="row-action" aria-label="تفاصيل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-eye"></use></svg></button></div></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="table-footer"><span>عرض 3 من 24 عهدة</span><button class="btn btn-ghost btn-sm" data-action="custody-history">عرض الكل</button></div>
+            </div>
+            <aside class="card side-panel">
+              <h3>قواعد العهدة</h3>
+              <p>لا يمكن إعطاء أصل ممنوع للصيانة أو أصل قيد الانتظار. إعادة العهدة لا تلغي تاريخ التعيين السابق؛ بل تُسجَّل كحدث جديد.</p>
+              <div style="height:1px; background:var(--border); margin:16px 0;"></div>
+              <h3>ملاحظات</h3>
+              <p>يجب تسجيل سبب العهدة وتاريخ الإرجاع المتوقع. الإعارة بعد انتهاء الموعد تُرسل تنبيهًا للإدارة.</p>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             الباركود والعلامات
+             ============================================================ -->
+        <section class="view" id="view-labels" data-view="labels" data-title="الباركود والعلامات">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">الباركود والعلامات</h1>
+              <p class="page-subtitle">توليد طباعة العلامات ورفعها، وإعادة الطباعة بدون تغيير الرقم</p>
+              <div class="header-meta">
+                <span class="badge badge-teal">QR + Code 128</span>
+                <span class="badge badge-neutral">معاينة قبل الطباعة</span>
+              </div>
+            </div>
+            <div class="page-actions">
+              <button class="btn btn-secondary" data-action="label-batch">
+                <svg class="icon" aria-hidden="true"><use href="#i-package"></use></svg>
+                طباعة دفعة
+              </button>
+              <button class="btn btn-primary" data-action="print-label">
+                <svg class="icon" aria-hidden="true"><use href="#i-printer"></use></svg>
+                طباعة تسمية
+              </button>
+            </div>
+          </div>
+
+          <div class="label-grid">
+            <div class="label-card">
+              <div class="field-label" style="margin-bottom:8px;">تسمية الأصل</div>
+              <div class="label-preview">
+                <div class="label-top"><strong>أصل فردي</strong><span class="badge badge-teal">1057</span></div>
+                <div class="barcode" aria-hidden="true"></div>
+                <div class="label-code">YT-2487 · رف 1 · قاعة الإدارية</div>
+              </div>
+            </div>
+            <div class="label-card">
+              <div class="field-label" style="margin-bottom:8px;">تسمية الموقع</div>
+              <div class="label-preview">
+                <div class="label-top"><strong>الموقع</strong><span class="badge badge-neutral">R-03</span></div>
+                <div class="barcode" aria-hidden="true"></div>
+                <div class="label-code">المستودع الرئيسي · قاعة الأجهزة · رف 3</div>
+              </div>
+            </div>
+            <div class="label-card">
+              <div class="field-label" style="margin-bottom:8px;">تسمية صنف كمّي</div>
+              <div class="label-preview">
+                <div class="label-top"><strong>صنف كمّي</strong><span class="badge badge-amber">IC-2400-001</span></div>
+                <div class="barcode" aria-hidden="true"></div>
+                <div class="label-code">مكيف سبليت · وحدة</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card table-card">
+            <div class="table-toolbar">
+              <div><h3 style="margin:0; font-size:13px;">عمليات الطباعة الأخيرة</h3><p style="margin:3px 0 0; color:var(--muted); font-size:11px;">إعادة الطباعة لا تنشئ رقماً أو رمزاً جديداً.</p></div>
+              <button class="btn btn-secondary btn-sm" data-action="label-batch"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-package"></use></svg> دفعة جديدة</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>رقم الطباعة</th><th>النوع</th><th>المرجع</th><th>الكمية</th><th>الطابع الزمني</th><th>المستخدم</th><th></th></tr></thead>
+                <tbody>
+                  <tr><td class="strong">LBL-2026-000142</td><td>أصل فردي</td><td>Global ID 1057</td><td>1</td><td class="muted">اليوم 09:20</td><td>سارة حسن</td><td><div class="row-actions"><button class="row-action" aria-label="إعادة طباعة"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-printer"></use></svg></button></div></td></tr>
+                  <tr><td class="strong">LBL-2026-000141</td><td>موقع</td><td>رف 3 — قاعة الأجهزة</td><td>1</td><td class="muted">اليوم 09:18</td><td>سارة حسن</td><td><div class="row-actions"><button class="row-action" aria-label="إعادة طباعة"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-printer"></use></svg></button></div></td></tr>
+                  <tr><td class="strong">LBL-2026-000140</td><td>صنف كمّي</td><td>IC-2400-001</td><td>20</td><td class="muted">اليوم 09:05</td><td>أحمد المنصوري</td><td><div class="row-actions"><button class="row-action" aria-label="إعادة طباعة"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-printer"></use></svg></button></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-footer"><span>3 عمليات طباعة · تمت إزالتها من قائمة المرجع</span><button class="btn btn-ghost btn-sm" data-action="label-history">سجل الطباعة</button></div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             الجداول الدينامية
+             ============================================================ -->
+        <section class="view" id="view-tables" data-view="tables" data-title="الجداول الدينامية">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">الجداول الدينامية</h1>
+              <p class="page-subtitle">إنشاء أنواع بيانات جديدة وتوليد النماذج والقوائم والبحث عنها دون تعديل الكود</p>
+              <div class="header-meta">
+                <span class="badge badge-teal">6 جداول نشطة</span>
+                <span class="badge badge-neutral">آخر تعديل اليوم 08:42</span>
+              </div>
+            </div>
+            <div class="page-actions">
+              <button class="btn btn-secondary" data-action="export-metadata"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg> تصدير تعريف</button>
+              <button class="btn btn-primary" data-action="new-table"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg> إنشاء جدول</button>
+            </div>
+          </div>
+
+          <div class="split-layout">
+            <div class="card table-card">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>اسم الجدول</th><th>الأعمدة</th><th>السجلات</th><th>أنواع الحقول</th><th>آخر تعديل</th><th>حالة</th><th></th></tr></thead>
+                  <tbody>
+                    <tr><td class="strong">المولدات</td><td>9</td><td>12</td><td>نص، رقم، تاريخ، اختيار</td><td class="muted">اليوم 08:42</td><td><span class="badge badge-green"><span class="dot"></span>نشط</span></td><td><div class="row-actions"><button class="row-action" aria-label="تعديل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-edit"></use></svg></button></div></td></tr>
+                  <tr><td class="strong">المركبات</td><td>8</td><td>6</td><td>نص، رقم، اختيار، تاريخ</td><td class="muted">أمس 16:12</td><td><span class="badge badge-green"><span class="dot"></span>نشط</span></td><td><div class="row-actions"><button class="row-action" aria-label="تعديل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-edit"></use></svg></button></div></td></tr>
+                  <tr><td class="strong">أثاث المكاتب</td><td>7</td><td>24</td><td>نص، اختيار، رقم</td><td class="muted">10 ديسمبر</td><td><span class="badge badge-green"><span class="dot"></span>نشط</span></td><td><div class="row-actions"><button class="row-action" aria-label="تعديل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-edit"></use></svg></button></div></td></tr>
+                  <tr><td class="strong">أجهزة الكمبيوتر</td><td>10</td><td>31</td><td>نص، رقم، اختيار، تاريخ</td><td class="muted">9 ديسمبر</td><td><span class="badge badge-green"><span class="dot"></span>نشط</span></td><td><div class="row-actions"><button class="row-action" aria-label="تعديل"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-edit"></use></svg></button></div></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <aside class="card side-panel">
+              <h3>معايير الجدول</h3>
+              <p>يمكن إضافة حقول من أنواع: نص، رقم، تاريخ، اختيار، منطقي، أو صلة لكيان آخر. الحقول المطلوبة أو القابلة للبحث تُحدد عند الإنشاء.</p>
+              <div style="height:1px; background:var(--border); margin:16px 0;"></div>
+              <h3>المحافظة على البيانات</h3>
+              <p>تغيير نوع حقل أو حذفه لا يؤدي إلى فقدان البيانات؛ تُستخدم الحفظ المؤقت/Deprecation قبل أي إزالة.</p>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             سجل التدقيق
+             ============================================================ -->
+        <section class="view" id="view-audit" data-view="audit" data-title="سجل التدقيق">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">سجل التدقيق</h1>
+              <p class="page-subtitle">تتبع من قام بماذا، ومتى، على أي سجل، دون تسجيل كلمات المرور أو الأسرار</p>
+              <div class="header-meta"><span class="badge badge-neutral">آخر دخول للسجل: اليوم 10:42</span></div>
+            </div>
+            <div class="page-actions">
+              <button class="btn btn-secondary" data-action="export-audit"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg> تصدير CSV</button>
+            </div>
+          </div>
+          <div class="card table-card">
+            <div class="table-toolbar">
+              <div><h3 style="margin:0; font-size:13px;">أحداث حديثة</h3><p style="margin:3px 0 0; color:var(--muted); font-size:11px;">يمكن التصفية حسب المستخدم، الإجراء، أو نوع السجل.</p></div>
+              <div class="filter-row" style="padding:0;"><select class="select" aria-label="تصفية الإجراء"><option>جميع الإجراءات</option><option>إنشاء</option><option>تحديث</option><option>حذف</option><option>موافقة</option></select></div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>الوقت</th><th>المستخدم</th><th>الإجراء</th><th>الكيان</th><th>التفاصيل</th><th>المرجع</th></tr></thead>
+                <tbody>
+                  <tr><td class="muted">10:42</td><td>أحمد المنصوري</td><td><span class="badge badge-green">إنشاء</span></td><td>طلب نقل</td><td>TRF-2026-000014</td><td class="muted">AUD-04821</td></tr>
+                  <tr><td class="muted">10:28</td><td>سارة حسن</td><td><span class="badge badge-blue">تحديث</span></td><td>أصل</td><td>تغيير الموقع إلى قاعة الإدارية</td><td class="muted">AUD-04820</td></tr>
+                  <tr><td class="muted">09:56</td><td>أحمد المنصوري</td><td><span class="badge badge-amber">موافقة</span></td><td>أمر صيانة</td><td>MNT-2026-000021</td><td class="muted">AUD-04819</td></tr>
+                  <tr><td class="muted">09:42</td><td>سارة حسن</td><td><span class="badge badge-teal">إنشاء</span></td><td>ورقة استلام</td><td>REC-2026-000042</td><td class="muted">AUD-04818</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-footer"><span>4 أحداث معروضة</span><button class="btn btn-ghost btn-sm" data-action="audit-filter">تصفية متقدمة</button></div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             صحة النظام
+             ============================================================ -->
+        <section class="view" id="view-health" data-view="health" data-title="صحة النظام">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">صحة النظام</h1>
+              <p class="page-subtitle">فحوص LocalDB، التخزين، المرفقات، النسخ الاحتياطي، والخدمات الداخلية</p>
+              <div class="header-meta"><span class="badge badge-green"><span class="dot"></span>جميع الفحوص ناجحة</span><span class="badge badge-neutral">آخر فحص: اليوم 10:40</span></div>
+            </div>
+            <div class="page-actions">
+              <button class="btn btn-secondary" data-action="run-health"><svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg> إعادة الفحص</button>
+              <button class="btn btn-primary" data-action="health-report"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg> تقرير الصحة</button>
+            </div>
+          </div>
+          <div class="kpi-grid four">
+            <article class="card kpi-card"><div class="kpi-top"><span class="kpi-label">قاعدة البيانات</span><span class="status-dot"></span></div><div class="kpi-value">سليمة</div><div class="kpi-meta">اتصال LocalDB · بدون أخطاء</div></article>
+            <article class="card kpi-card"><div class="kpi-top"><span class="kpi-label">التخزين والمرفقات</span><span class="status-dot"></span></div><div class="kpi-value">متاح</div><div class="kpi-meta">مساحة مستخدمة 1.8 جيجابايت</div></article>
+            <article class="card kpi-card"><div class="kpi-top"><span class="kpi-label">النسخ الاحتياطي</span><span class="status-dot"></span></div><div class="kpi-value">جدول طبيعي</div><div class="kpi-meta">آخر نسخ احتياطي: اليوم 02:00</div></article>
+            <article class="card kpi-card"><div class="kpi-top"><span class="kpi-label">خدمات داخلية</span><span class="status-dot"></span></div><div class="kpi-value">فعالة</div><div class="kpi-meta">Workflow · Audit · Global ID</div></article>
+          </div>
+          <div class="card side-panel" style="margin-top:16px;">
+            <h3>ملاحظات الفحص</h3>
+            <p>لا توجد حالات توقيف. يُنصح بإعادة فحص الصلاحيات الدورية وتأكيد صلاحية مسار المرفقات قبل النسخ الاحتياطي.</p>
+            <div class="workflow-note" style="margin-top:14px;">
+              <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+              <div><strong>تأكيد دوري</strong>تُجرى فحوص الصحة عند بدء التشغيل وبعد كل عملية استعادة أو ترقيعة.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             النسخ الاحتياطي
+             ============================================================ -->
+        <section class="view" id="view-backup" data-view="backup" data-title="النسخ الاحتياطي">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">النسخ الاحتياطي</h1>
+              <p class="page-subtitle">نسخ كاملة لقاعدة البيانات والمرفقات والإعدادات، مع جدول وتذكيرات</p>
+              <div class="header-meta"><span class="badge badge-green"><span class="dot"></span>آخر نسخ احتياطي ناجح</span><span class="badge badge-neutral">يومي 02:00</span></div>
+            </div>
+            <div class="page-actions">
+              <button class="btn btn-secondary" data-action="backup-now"><svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg> نسخ الآن</button>
+              <button class="btn btn-primary" data-action="restore-backup"><svg class="icon" aria-hidden="true"><use href="#i-backup"></use></svg> استعادة</button>
+            </div>
+          </div>
+          <div class="label-grid">
+            <div class="label-card"><div class="field-label" style="margin-bottom:8px;">آخر نسخ احتياطي</div><strong style="font-size:18px;">13 ديسمبر 2026 · 02:00</strong><div class="metric-strip"><span class="metric-pill"><span class="status-dot"></span> ناجح</span><span class="metric-pill">42.6 ميجابايت</span></div></div>
+            <div class="label-card"><div class="field-label" style="margin-bottom:8px;">الاحتفاظ الآلي</div><strong style="font-size:18px;">7 نسخ</strong><p style="margin:8px 0 0; color:var(--muted); font-size:11px;">يُحفظ آخر نسعتين أسبوعيًا وأربعة شهريًا.</p></div>
+            <div class="label-card"><div class="field-label" style="margin-bottom:8px;">الاستعادة الاختبارية</div><strong style="font-size:18px;">ناجحة</strong><p style="margin:8px 0 0; color:var(--muted); font-size:11px;">آخر اختبار: 29 نوفمبر 2026.</p></div>
+          </div>
+          <div class="card table-card" style="margin-top:16px;">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>رقم النسخة</th><th>التاريخ</th><th>النوع</th><th>الحجم</th><th>النتيجة</th><th>المستخدم</th><th></th></tr></thead>
+                <tbody>
+                  <tr><td class="strong">BKP-2026-1213-0200</td><td class="muted">اليوم 02:00</td><td>آلي</td><td>42.6 ميجابايت</td><td><span class="badge badge-green"><span class="dot"></span>ناجح</span></td><td>النظام</td><td><div class="row-actions"><button class="row-action" aria-label="استعادة"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-backup"></use></svg></button></div></td></tr>
+                  <tr><td class="strong">BKP-2026-1212-0200</td><td class="muted">أمس 02:00</td><td>آلي</td><td>42.4 ميجابايت</td><td><span class="badge badge-green"><span class="dot"></span>ناجح</span></td><td>النظام</td><td><div class="row-actions"><button class="row-action" aria-label="استعادة"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-backup"></use></svg></button></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-footer"><span>آخر نسخة محفوظة محليًا</span><button class="btn btn-ghost btn-sm" data-action="backup-history">سجل النسخ</button></div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             الإعدادات
+             ============================================================ -->
+        <section class="view" id="view-settings" data-view="settings" data-title="الإعدادات">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">الإعدادات</h1>
+              <p class="page-subtitle">هوية النظام، السمات، الوحدات، الحالات المرجعية، والتنبيهات</p>
+            </div>
+            <div class="page-actions">
+              <button class="btn btn-secondary" data-action="save-settings"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> حفظ الإعدادات</button>
+            </div>
+          </div>
+          <div class="split-layout">
+            <div class="card card-pad">
+              <h3 style="margin:0 0 14px; font-size:13px;">هوية النظام</h3>
+              <div class="form-grid">
+                <div class="field"><label for="systemName">اسم النظام</label><input class="input" id="systemName" value="نظام إدارة المستودعات والأصول"></div>
+                <div class="field"><label for="systemShort">الاسم المختصر</label><input class="input" id="systemShort" value="نظام المخازن"></div>
+                <div class="field"><label for="logoText">عنصر الشعار النصي</label><input class="input" id="logoText" value="WMS"></div>
+                <div class="field"><label for="defaultLanguage">لغة الواجهة</label><select class="select" id="defaultLanguage"><option>العربية (RTL)</option><option>English (LTR)</option></select></div>
+              </div>
+              <div style="height:1px; background:var(--border); margin:18px 0;"></div>
+              <h3 style="margin:0 0 14px; font-size:13px;">المظهر</h3>
+              <div class="form-grid">
+                <div class="field"><label for="themeMode">الوضع الافتراضي</label><select class="select" id="themeMode"><option>الوضع الفاتح</option><option>الوضع الليلي</option></select></div>
+                <div class="field"><label for="density">كثافة الواجهة</label><select class="select" id="density"><option>عادية</option><option>مكثفة</option></select></div>
+              </div>
+            </div>
+            <aside class="card side-panel">
+              <h3>معاينة الهوية</h3>
+              <div style="padding:14px; border:1px solid var(--border); border-radius:11px; background:var(--surface-2);">
+                <div class="brand" style="gap:10px;"><div class="brand-mark" style="width:32px;height:32px;border-radius:9px;"><svg class="icon" aria-hidden="true"><use href="#i-box"></use></svg></div><div><strong>نظام المخازن</strong><span style="display:block;color:var(--muted);font-size:10px;">إدارة المستودعات والأصول</span></div></div>
+              </div>
+              <div style="height:1px; background:var(--border); margin:16px 0;"></div>
+              <h3>الملاحظات</h3>
+              <p>تُحفظ إعدادات الهوية والسمات في محرك الإعدادات المركزي، وتنعكس على شاشة الدخول، لوحة التحكم، التقارير، وطباعة العلامات.</p>
+            </aside>
+          </div>
+        </section>
       </main>
     </div>
   </div>
@@ -1494,6 +1956,139 @@
       </div>
     </div>
   </aside>
+
+  <!-- ============================================================
+       نافذة إضافة مستخدم
+       ============================================================ -->
+  <div class="modal-overlay" id="userModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="userModalTitle">
+      <div class="modal-header">
+        <div><h3 id="userModalTitle">إضافة مستخدم</h3><p>سيُمنح الدور المحدد، ويمكن تغيير الصلاحيات لاحقًا من صفحة الإدارة.</p></div>
+        <button class="icon-button" data-close="userModal" aria-label="إغلاق"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field"><label for="newUsername">اسم المستخدم</label><input class="input" id="newUsername" placeholder="مثال: mohamed.ali"></div>
+          <div class="field"><label for="newPassword">كلمة المرور</label><input class="input" id="newPassword" type="password" placeholder="••••••••"></div>
+          <div class="field"><label for="newRole">الدور</label><select class="select" id="newRole"><option>مستخدم</option><option>مشرف مخزون</option><option>مشرف صيانة</option><option>مدير</option></select></div>
+          <div class="field"><label for="newUserStatus">الحالة</label><select class="select" id="newUserStatus"><option>نشط</option><option>معطل</option></select></div>
+        </div>
+        <div class="workflow-note" style="margin-top:14px;">
+          <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+          <div><strong>الأمان</strong>كلمة المرور تُخزَّن مشفّرة، ولا تُعرض في أي سجل أو تقرير.</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="userModal">إلغاء</button>
+        <button class="btn btn-primary" data-save="userModal">إنشاء المستخدم</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       نافذة أمر صيانة
+       ============================================================ -->
+  <div class="modal-overlay" id="maintenanceModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="maintenanceModalTitle">
+      <div class="modal-header">
+        <div><h3 id="maintenanceModalTitle">أمر صيانة جديد</h3><p>سيُربط الأمر بالأصل أو الصنف، وسيظهر في قائمة الأوامر النشطة.</p></div>
+        <button class="icon-button" data-close="maintenanceModal" aria-label="إغلاق"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field"><label for="maintenanceAsset">الأصل أو الصنف</label><input class="input" id="maintenanceAsset" placeholder="مثال: جهاز تكييف ياتكي — قاعة الإدارية"></div>
+          <div class="field"><label for="maintenanceType">النوع</label><select class="select" id="maintenanceType"><option>دورية</option><option>فحص</option><option>إصلاح</option><option>صيانة وقائية</option></select></div>
+          <div class="field"><label for="maintenancePriority">الأولوية</label><select class="select" id="maintenancePriority"><option>عالية</option><option>عادية</option><option>منخفضة</option></select></div>
+          <div class="field"><label for="maintenanceDue">الاستحقاق</label><input class="input" id="maintenanceDue" type="date" value="2026-12-14"></div>
+          <div class="field full"><label for="maintenanceNotes">وصف الأمر</label><textarea class="textarea" id="maintenanceNotes" placeholder="اذكر العطل أو الفحص المطلوب…"></textarea></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="maintenanceModal">إلغاء</button>
+        <button class="btn btn-primary" data-save="maintenanceModal">إنشاء الأمر</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       نافذة العهدة
+       ============================================================ -->
+  <div class="modal-overlay" id="custodyModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="custodyModalTitle">
+      <div class="modal-header">
+        <div><h3 id="custodyModalTitle">تعيين عهدة</h3><p>سيُسجَّل الموظف المسؤول، وسيظهر الإرجاع المتوقع في شاشة العهد.</p></div>
+        <button class="icon-button" data-close="custodyModal" aria-label="إغلاق"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field"><label for="custodyAsset">الأصل أو الصنف</label><input class="input" id="custodyAsset" placeholder="مثال: جهاز تكييف ياتكي — قاعة الإدارية"></div>
+          <div class="field"><label for="custodyEmployee">الموظف المسؤول</label><input class="input" id="custodyEmployee" placeholder="مثال: سارة حسن"></div>
+          <div class="field"><label for="custodyType">نوع العهدة</label><select class="select" id="custodyType"><option>استخدام داخلي</option><option>استعارة مؤقتة</option><option>صيانة خارجية</option></select></div>
+          <div class="field"><label for="custodyDate">الإرجاع المتوقع</label><input class="input" id="custodyDate" type="date" value="2026-12-13"></div>
+          <div class="field full"><label for="custodyNote">ملاحظة</label><textarea class="textarea" id="custodyNote" placeholder="اذكر سبب التعيين أو أي شرط…"></textarea></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="custodyModal">إلغاء</button>
+        <button class="btn btn-primary" data-save="custodyModal">تعيين العهدة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       نافذة معاينة الطباعة
+       ============================================================ -->
+  <div class="modal-overlay" id="labelModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="labelModalTitle">
+      <div class="modal-header">
+        <div><h3 id="labelModalTitle">معاينة الطباعة</h3><p>تحقق من البيانات قبل إرسالها إلى الطابعة.</p></div>
+        <button class="icon-button" data-close="labelModal" aria-label="إغلاق"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="label-preview" style="padding:20px;">
+          <div class="label-top"><strong>أصل فردي</strong><span class="badge badge-teal">Global ID 1057</span></div>
+          <div class="barcode" aria-hidden="true"></div>
+          <div class="label-code">YT-2487 · قاعة الإدارية · رف 1</div>
+        </div>
+        <div class="workflow-note" style="margin-top:14px;">
+          <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+          <div><strong>إعادة الطباعة</strong>لا تنشئ نفس العلامة مرتين؛ بل تعيد استخدام المرجع نفسه بعد التأكيد.</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="labelModal">إلغاء</button>
+        <button class="btn btn-primary" data-action="print-label-modal">طباعة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       نافذة إنشاء جدول ديناميكي
+       ============================================================ -->
+  <div class="modal-overlay" id="tableModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tableModalTitle">
+      <div class="modal-header">
+        <div><h3 id="tableModalTitle">جدول ديناميكي جديد</h3><p>حدد الاسم والأعمدة، وسيُولَّد نموذج الإدخال والقائمة والبحث.</p></div>
+        <button class="icon-button" data-close="tableModal" aria-label="إغلاق"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="field"><label for="tableName">اسم الجدول</label><input class="input" id="tableName" placeholder="مثال: خزانات الماء"></div>
+        <div class="field" style="margin-top:14px;"><label>الأعمدة</label>
+          <div id="tableFields" style="display:flex; flex-direction:column; gap:8px;">
+            <div class="form-row"><input class="input" placeholder="اسم الحقل" style="flex:1;"><select class="select" aria-label="نوع الحقل"><option>نص</option><option>رقم</option><option>تاريخ</option><option>اختيار</option></select><label class="checkbox"><input type="checkbox"> مطلوب</label><button class="row-action" aria-label="إزالة"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-close"></use></svg></button></div>
+          </div>
+        </div>
+        <div class="workflow-note" style="margin-top:14px;">
+          <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+          <div><strong>توليد الواجهة</strong>بعد الحفظ، يصبح الجدول متاحًا في القوائم، البحث، الإنشاء، والالتزام وفق الإعدادات المحددة.</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="tableModal">إلغاء</button>
+        <button class="btn btn-primary" data-save="tableModal">حفظ الجدول</button>
+      </div>
+    </div>
+  </div>
 
   <!-- ============================================================
        نافذة البحث العام
