@@ -2298,10 +2298,11 @@
     }
 
     if (modifier && (event.key === 's' || event.key === 'S')) {
-      const openModal = $$('.modal-overlay.open').find((modal) => modal.querySelector('[data-save]'));
+      const openModal = $$('.modal-overlay.open').find((modal) => modal.querySelector('[data-save], #itemModalSave'));
       if (openModal) {
         event.preventDefault();
-        openModal.querySelector('[data-save]')?.click();
+        const saveButton = openModal.querySelector('[data-save]') || openModal.querySelector('#itemModalSave');
+        saveButton?.click();
       } else {
         showToast('لا توجد تغييرات معلّقة للحفظ.');
       }
